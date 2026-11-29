@@ -1,0 +1,278 @@
+@model SavingsGoalsIndexViewModel
+@using System.Globalization
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Target Tabungan";
+    ViewData["ActiveMenu"] = "SavingsGoals";
+    ViewData["PreferredTheme"] = Model.PreferredTheme;
+    ViewData["DisplayName"] = Model.DisplayName;
+    ViewData["AvatarUrl"] = Model.AvatarUrl;
+    ViewData["UnreadNotificationCount"] = Model.UnreadNotificationCount;
+    ViewData["ThemeController"] = "SavingsGoals";
+    var idCulture = CultureInfo.GetCultureInfo("id-ID");
+    string Rp(decimal amount)
+    {
+        var number = amount.ToString("N0", idCulture);
+        return Model.CurrencyFormat switch { "compact" => $"Rp{number}", "suffix" => $"{number} IDR", _ => $"Rp {number}" };
+    }
+}
+@section Styles {
+<style>
+        .goal-card { height:100%; padding:20px; }
+        .goal-progress { height:9px; border-radius:20px; background:var(--surface-soft); overflow:hidden; }
+        .goal-progress span { display:block; height:100%; background:linear-gradient(90deg,#7168e8,#20b486); border-radius:20px; }
+        .goal-title { font:800 15px Manrope,sans-serif; color:var(--ink); }
+        .goal-meta { font-size:10px; color:var(--muted); }
+        .goal-icon { width:42px; height:42px; border-radius:13px; background:var(--surface-soft); display:grid; place-items:center; color:var(--primary); font-size:19px; }
+        .goal-actions { display:flex; gap:6px; }
+        .goal-actions .btn { font-size:10px; }
+        .goal-modal .modal-content { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:16px; }
+        .goal-modal .form-control,.goal-modal .form-select { background:var(--surface); color:var(--ink); border-color:var(--line); font-size:12px; }
+        .goal-modal .form-label { font-size:10px; font-weight:700; }
+        .goal-empty { text-align:center; padding:50px; color:var(--muted); }
+        .goal-archive-section { margin-top:18px; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+        .goal-archive-section > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 18px; cursor:pointer; list-style:none; color:var(--ink); font-size:12px; font-weight:800; }
+        .goal-archive-section > summary::-webkit-details-marker { display:none; }
+        .goal-archive-section > summary .archive-meta { color:var(--muted); font-weight:600; }
+        .goal-archive-content { padding:0 14px 14px; }
+        .goal-card--archived { opacity:.88; }
+        .goal-archive-label { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.05em; white-space:nowrap; }
+        .goal-archive-label i { margin-right:4px; }
+        .goal-empty i { font-size:34px; color:var(--primary); }
+        body[data-theme=dark] .goal-modal .btn-close { filter:invert(1); }
+        .goal-actions-wrap { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+        @@media(max-width:575.98px) { .goal-card { padding:16px; } .goal-actions { flex-wrap:wrap; } }
+</style>
+}
+            <div class="page-heading">
+                <div><div class="eyebrow">PERENCANAAN KEUANGAN</div><h1>Target Tabungan</h1><p>Wujudkan rencana finansialmu dengan target dan setoran yang terukur.</p></div>
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#goalModal"><i class="bi bi-plus-lg me-1"></i>Buat target</button>
+            </div>
+            @if (TempData["GoalSuccess"] is string ok) { <div class="alert alert-success">@ok</div> }
+            @if (TempData["GoalError"] is string err) { <div class="alert alert-danger">@err</div> }
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4"><div class="metric-card h-100"><div class="metric-top"><span class="metric-label">Total target</span><span class="metric-icon blue"><i class="bi bi-bullseye"></i></span></div><strong class="metric-value">@Rp(Model.TotalTarget)</strong><span class="metric-foot">Nominal seluruh target aktif</span></div></div>
+                <div class="col-md-4"><div class="metric-card h-100"><div class="metric-top"><span class="metric-label">Dana terkumpul</span><span class="metric-icon mint"><i class="bi bi-piggy-bank"></i></span></div><strong class="metric-value">@Rp(Model.TotalSaved)</strong><span class="metric-foot">Akumulasi setoran</span></div></div>
+                <div class="col-md-4"><div class="metric-card h-100"><div class="metric-top"><span class="metric-label">Target aktif</span><span class="metric-icon rose"><i class="bi bi-flag"></i></span></div><strong class="metric-value">@Model.ActiveCount</strong><span class="metric-foot">Target yang sedang berjalan</span></div></div>
+            </div>
+
+            <div class="panel-card p-3 p-lg-4">
+                <div class="panel-header"><div><h3>Daftar target</h3><p>Pantau progres dan tambahkan setoran dari rekening.</p></div></div>
+                @if (Model.Goals.Count == 0)
+                {
+                    <div class="goal-empty"><i class="bi bi-piggy-bank"></i><h5>Belum ada target tabungan</h5><p>Buat target pertama untuk mulai menabung.</p></div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                    @foreach (var g in Model.Goals)
+                    {
+                        var goalContributions = Model.Contributions.Where(c => c.SavingsGoalId == g.Id).OrderByDescending(c => c.ContributionDate).ThenByDescending(c => c.CreatedAtUtc).ToList();
+                        <div class="col-12 col-xl-6">
+                            <article class="panel-card goal-card">
+                                <div class="d-flex align-items-start justify-content-between"><div class="d-flex gap-3"><div class="goal-icon"><i class="bi bi-piggy-bank"></i></div><div><div class="goal-title">@g.Name</div><div class="goal-meta">@(g.GoalType ?? "Target pribadi") @if (g.TargetDate.HasValue) { <span>· @g.TargetDate.Value.ToString("dd MMM yyyy", idCulture)</span> }</div></div></div><span class="badge @(g.IsCompleted ? "text-bg-success" : "text-bg-light")">@(g.IsCompleted ? "Tercapai" : "Berjalan")</span></div>
+                                <div class="d-flex justify-content-between mt-4 mb-2"><span class="goal-meta">Dana terkumpul</span><strong>@Rp(g.SavedAmount)</strong></div>
+                                <div class="goal-progress"><span style="width:@(g.ProgressWidth.ToString("0.#", CultureInfo.InvariantCulture))%"></span></div>
+                                <div class="d-flex justify-content-between mt-2"><span class="goal-meta">@g.Progress.ToString("0.#")% tercapai</span><span class="goal-meta">Target @Rp(g.TargetAmount)</span></div>
+                                <div class="d-flex justify-content-between align-items-center mt-3"><span class="goal-meta">Sisa @Rp(g.Remaining)</span><div class="goal-actions">
+                                    <button class="btn btn-sm btn-primary" data-contribute data-id="@g.Id" data-name="@g.Name" data-bs-toggle="modal" data-bs-target="#contributionModal" @(g.IsCompleted ? "disabled" : "")>Setor</button>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-history data-id="@g.Id" data-name="@g.Name" data-summary="@Rp(g.SavedAmount) terkumpul dari target @Rp(g.TargetAmount)." data-bs-toggle="modal" data-bs-target="#goalHistoryModal" title="Lihat @goalContributions.Count riwayat setoran"><i class="bi bi-clock-history me-1"></i>Riwayat</button>
+                                    <button class="btn btn-sm btn-outline-secondary" data-edit data-id="@g.Id" data-name="@g.Name" data-type="@g.GoalType" data-amount="@g.TargetAmount.ToString(CultureInfo.InvariantCulture)" data-date="@g.TargetDate?.ToString("yyyy-MM-dd")" data-notes="@g.Notes" data-bs-toggle="modal" data-bs-target="#goalModal"><i class="bi bi-pencil"></i></button>
+                                    <form asp-action="Archive" method="post" class="m-0" data-confirm-goal-archive data-goal-name="@g.Name">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@g.Id" /><button class="btn btn-sm btn-outline-secondary" type="submit" title="Arsipkan" aria-label="Arsipkan @g.Name"><i class="bi bi-archive"></i></button></form>
+                                </div></div>
+                                <template id="goalHistoryTemplate-@g.Id">
+                                    @if (goalContributions.Count == 0)
+                                    {
+                                        <div class="goal-history-empty">
+                                            <i class="bi bi-journal-plus"></i>
+                                            <strong>Belum ada setoran</strong>
+                                            <span>Tambahkan tabungan untuk mulai membangun progres target ini.</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var contribution in goalContributions)
+                                        {
+                                            <div class="goal-history-row">
+                                                <span class="goal-history-icon"><i class="bi bi-piggy-bank"></i></span>
+                                                <div class="goal-history-copy">
+                                                    <strong>@(string.IsNullOrWhiteSpace(contribution.Note) ? "Setoran tabungan" : contribution.Note)</strong>
+                                                    <small>@contribution.ContributionDate.ToString("dd MMMM yyyy", idCulture) · @contribution.WalletName</small>
+                                                </div>
+                                                <strong class="goal-history-amount">+@Rp(contribution.Amount)</strong>
+                                                <form asp-action="DeleteContribution" method="post" class="m-0" data-confirm-contribution-delete data-amount="@Rp(contribution.Amount)" data-date="@contribution.ContributionDate.ToString("dd MMMM yyyy", idCulture)">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@contribution.Id" />
+                                                    <button class="goal-icon-action danger" type="submit" title="Hapus setoran" aria-label="Hapus setoran @Rp(contribution.Amount)"><i class="bi bi-trash3"></i></button>
+                                                </form>
+                                            </div>
+                                        }
+                                    }
+                                </template>
+                            </article>
+                        </div>
+                    }
+                    </div>
+                }
+                @if (Model.ArchivedGoals.Count > 0)
+                {
+                    <details class="goal-archive-section">
+                        <summary>
+                            <span><i class="bi bi-archive me-2"></i>Target tabungan diarsipkan <span class="archive-meta">(@Model.ArchivedGoals.Count target)</span></span>
+                            <i class="bi bi-chevron-down"></i>
+                        </summary>
+                        <div class="goal-archive-content">
+                            <div class="row g-3">
+                                @foreach (var archived in Model.ArchivedGoals)
+                                {
+                                    var archivedContributions = Model.Contributions.Where(c => c.SavingsGoalId == archived.Id).OrderByDescending(c => c.ContributionDate).ThenByDescending(c => c.CreatedAtUtc).ToList();
+                                    <div class="col-12 col-xl-6">
+                                        <article class="panel-card goal-card goal-card--archived">
+                                            <div class="d-flex align-items-start justify-content-between">
+                                                <div class="d-flex gap-3">
+                                                    <div class="goal-icon"><i class="bi bi-piggy-bank"></i></div>
+                                                    <div>
+                                                        <div class="goal-title">@archived.Name</div>
+                                                        <div class="goal-meta">@(archived.GoalType ?? "Target pribadi")</div>
+                                                    </div>
+                                                </div>
+                                                <span class="goal-archive-label"><i class="bi bi-archive"></i>DIARSIPKAN</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mt-4 mb-2">
+                                                <span class="goal-meta">Dana terkumpul</span>
+                                                <strong>@Rp(archived.SavedAmount)</strong>
+                                            </div>
+                                            <div class="goal-progress"><span style="width:@(archived.ProgressWidth.ToString("0.#", CultureInfo.InvariantCulture))%"></span></div>
+                                            <div class="d-flex justify-content-between mt-2">
+                                                <span class="goal-meta">@archived.Progress.ToString("0.#")% tercapai</span>
+                                                <span class="goal-meta">Target @Rp(archived.TargetAmount)</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                                <span class="goal-meta">Sisa @Rp(archived.Remaining)</span>
+                                                <div class="goal-actions">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-history data-id="@archived.Id" data-name="@archived.Name" data-summary="@Rp(archived.SavedAmount) terkumpul dari target @Rp(archived.TargetAmount)." data-bs-toggle="modal" data-bs-target="#goalHistoryModal" title="Lihat @archivedContributions.Count riwayat setoran"><i class="bi bi-clock-history me-1"></i>Riwayat</button>
+                                                    <form asp-action="Restore" method="post" class="m-0">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@archived.Id" />
+                                                        <button class="btn btn-sm btn-outline-primary" type="submit" title="Pulihkan target" aria-label="Pulihkan @archived.Name">
+                                                            <i class="bi bi-arrow-counterclockwise me-1"></i>Pulihkan
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                            <template id="goalHistoryTemplate-@archived.Id">
+                                                @if (archivedContributions.Count == 0)
+                                                {
+                                                    <div class="goal-history-empty">
+                                                        <i class="bi bi-journal-plus"></i>
+                                                        <strong>Belum ada setoran</strong>
+                                                        <span>Tambahkan tabungan untuk mulai membangun progres target ini.</span>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    @foreach (var contribution in archivedContributions)
+                                                    {
+                                                        <div class="goal-history-row" style="grid-template-columns:36px minmax(0,1fr) auto;">
+                                                            <span class="goal-history-icon"><i class="bi bi-piggy-bank"></i></span>
+                                                            <div class="goal-history-copy">
+                                                                <strong>@(string.IsNullOrWhiteSpace(contribution.Note) ? "Setoran tabungan" : contribution.Note)</strong>
+                                                                <small>@contribution.ContributionDate.ToString("dd MMMM yyyy", idCulture) · @contribution.WalletName</small>
+                                                            </div>
+                                                            <strong class="goal-history-amount">+@Rp(contribution.Amount)</strong>
+                                                        </div>
+                                                    }
+                                                }
+                                            </template>
+                                        </article>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </details>
+                }
+
+                <div class="alert alert-info mt-4 mb-0" style="font-size:10px"><i class="bi bi-info-circle me-1"></i>Setoran mengurangi saldo rekening sumber, tetapi bukan pengeluaran konsumtif dan tidak masuk perhitungan anggaran.</div>
+            </div>
+            <footer class="app-footer"><span>© @DateTime.Today.Year FinTrack. Personal Finance Management.</span><span>Data target tersimpan di SQL Server</span></footer>
+<!-- MODAL BUAT / EDIT TARGET -->
+<div class="modal fade goal-modal" id="goalModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form asp-action="Save" method="post" id="goalForm">@Html.AntiForgeryToken()<div class="modal-header"><h5 class="modal-title">Buat target tabungan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" name="GoalForm.Id" id="goalId"/><div class="mb-3"><label class="form-label">Nama target</label><input class="form-control" name="GoalForm.Name" id="goalName" required maxlength="120"/></div><div class="mb-3"><label class="form-label">Jenis target</label><input class="form-control" name="GoalForm.GoalType" id="goalType" maxlength="60"/></div><div class="mb-3"><label class="form-label">Nominal target (Rp)</label><input class="form-control" type="number" name="GoalForm.TargetAmount" id="goalAmount" min="1" required/></div><div class="mb-3"><label class="form-label">Tanggal target</label><input class="form-control" type="date" name="GoalForm.TargetDate" id="goalDate"/></div><label class="form-label">Catatan</label><textarea class="form-control" name="GoalForm.Notes" id="goalNotes" maxlength="500"></textarea></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary">Simpan target</button></div></form></div></div></div>
+
+<!-- MODAL SETORAN -->
+<div class="modal fade goal-modal" id="contributionModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form asp-action="Contribute" method="post">@Html.AntiForgeryToken()<div class="modal-header"><h5 class="modal-title">Tambah setoran</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" name="ContributionForm.SavingsGoalId" id="contributionGoalId"/><div class="mb-3"><label class="form-label">Target</label><input class="form-control" id="contributionGoalName" readonly/></div><div class="mb-3"><label class="form-label">Rekening sumber</label><select class="form-select" name="ContributionForm.WalletId" required><option value="">Pilih rekening</option>@foreach (var w in Model.Wallets) { <option value="@w.Id">@w.Name — @Rp(w.Balance)</option> }</select></div><div class="mb-3"><label class="form-label">Nominal setoran (Rp)</label><input class="form-control" type="number" name="ContributionForm.Amount" min="1" step="1" required/></div><div class="mb-3"><label class="form-label">Tanggal setoran</label><input class="form-control" type="date" name="ContributionForm.ContributionDate" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" required/></div><label class="form-label">Catatan</label><input class="form-control" name="ContributionForm.Note" maxlength="300"/></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary">Simpan setoran</button></div></form></div></div></div>
+
+<!-- MODAL RIWAYAT SETORAN -->
+<div class="modal fade goal-modal" id="goalHistoryModal" tabindex="-1" aria-labelledby="goalHistoryTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content fin-modal">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="goalHistoryTitle">Riwayat setoran</h5>
+                    <p class="modal-subtitle mb-0" id="goalHistoryDescription">Riwayat setoran target tabungan.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <div class="goal-history-list" id="goalHistoryList"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script>
+    const goalId = document.getElementById('goalId');
+    const goalName = document.getElementById('goalName');
+    const goalType = document.getElementById('goalType');
+    const goalAmount = document.getElementById('goalAmount');
+    const goalDate = document.getElementById('goalDate');
+    const goalNotes = document.getElementById('goalNotes');
+    const goalForm = document.getElementById('goalForm');
+    const contributionGoalId = document.getElementById('contributionGoalId');
+    const contributionGoalName = document.getElementById('contributionGoalName');
+    const goalHistoryTitle = document.getElementById('goalHistoryTitle');
+    const goalHistoryDescription = document.getElementById('goalHistoryDescription');
+    const goalHistoryList = document.getElementById('goalHistoryList');
+
+    document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+        goalId.value = b.dataset.id; goalName.value = b.dataset.name; goalType.value = b.dataset.type || '';
+        goalAmount.value = b.dataset.amount; goalDate.value = b.dataset.date || ''; goalNotes.value = b.dataset.notes || '';
+        document.querySelector('#goalModal .modal-title').textContent = 'Edit target tabungan';
+    }));
+    document.querySelectorAll('[data-contribute]').forEach(b => b.addEventListener('click', () => {
+        contributionGoalId.value = b.dataset.id; contributionGoalName.value = b.dataset.name;
+    }));
+    document.querySelectorAll('[data-history]').forEach(b => b.addEventListener('click', () => {
+        goalHistoryTitle.textContent = `Riwayat: ${b.dataset.name || 'Target tabungan'}`;
+        goalHistoryDescription.textContent = b.dataset.summary || 'Riwayat setoran target tabungan.';
+        const template = document.getElementById(`goalHistoryTemplate-${b.dataset.id}`);
+        goalHistoryList.innerHTML = '';
+        if (template) {
+            goalHistoryList.appendChild(template.content.cloneNode(true));
+        }
+    }));
+    goalHistoryList?.addEventListener('submit', event => {
+        const form = event.target.closest('[data-confirm-contribution-delete]');
+        if (!form) return;
+        const amount = form.dataset.amount || 'setoran ini';
+        const date = form.dataset.date || '';
+        const confirmed = window.confirm(`Hapus setoran ${amount} pada ${date}? Progres target dan saldo rekening akan dihitung ulang.`);
+        if (!confirmed) event.preventDefault();
+    });
+    document.querySelectorAll('[data-confirm-goal-archive]').forEach(form => {
+        form.addEventListener('submit', event => {
+            const name = form.dataset.goalName || 'target ini';
+            const confirmed = window.confirm(
+                `Arsipkan target "${name}"? Riwayat setoran tetap disimpan dan target tidak lagi dihitung sebagai target aktif.`
+            );
+            if (!confirmed) event.preventDefault();
+        });
+    });
+    document.getElementById('goalModal').addEventListener('hidden.bs.modal', () => {
+        goalForm.reset(); goalId.value = ''; document.querySelector('#goalModal .modal-title').textContent = 'Buat target tabungan';
+    });
+</script>
+}

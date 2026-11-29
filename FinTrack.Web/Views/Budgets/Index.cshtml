@@ -1,0 +1,319 @@
+@model BudgetsIndexViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Anggaran";
+    ViewData["ActiveMenu"] = "Budgets";
+    ViewData["PreferredTheme"] = Model.PreferredTheme;
+    ViewData["DisplayName"] = Model.DisplayName;
+    ViewData["AvatarUrl"] = Model.AvatarUrl;
+    ViewData["UnreadNotificationCount"] = Model.UnreadNotificationCount;
+    ViewData["ThemeController"] = "Budgets";
+    ViewData["ThemeMonth"] = Model.SelectedMonth;
+    ViewData["ThemeYear"] = Model.SelectedYear;
+    var idCulture = CultureInfo.GetCultureInfo("id-ID");
+    var currentTheme = Model.PreferredTheme == "dark" ? "dark" : "light";
+    var nextTheme = currentTheme == "dark" ? "light" : "dark";
+    var initials = string.Join("", Model.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[..1])).ToUpperInvariant();
+    if (string.IsNullOrWhiteSpace(initials)) initials = "FT";
+    var monthNames = new[] { "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember" };
+    string Money(decimal amount)
+    {
+        var number = Math.Abs(amount).ToString("N0", idCulture);
+        var formatted = Model.CurrencyFormat switch { "compact" => $"Rp{number}", "suffix" => $"{number} IDR", _ => $"Rp {number}" };
+        return amount < 0 ? $"− {formatted}" : formatted;
+    }
+    var yearOptions = Enumerable.Range(Math.Max(2000, Model.SelectedYear - 2), Math.Min(2101, Model.SelectedYear + 3) - Math.Max(2000, Model.SelectedYear - 2));
+}
+
+@section Styles {
+    <style>
+        .theme-form { margin: 0; }
+        .sidebar .nav-link.is-disabled { opacity: .56; cursor: not-allowed; }
+        .sidebar .nav-link.is-disabled:hover { background: transparent; color: #7c8297; }
+        .nav-coming-soon { margin-left: auto; font-size: 8px; color: var(--muted); background: var(--surface-soft); padding: 3px 6px; border-radius: 20px; }
+        .mobile-sidebar .nav-link.is-disabled { opacity: .56; }
+        .budget-filter { display: flex; align-items: end; gap: 9px; flex-wrap: wrap; }
+        .budget-filter .filter-field { min-width: 145px; }
+        .budget-filter .form-label { display: block; font-size: 9px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+        .budget-filter .form-select { min-height: 38px; font-size: 11px; }
+        .budget-summary-card { height: 100%; }
+        .budget-panel { padding: 18px; }
+        /* Tabel mengikuti warna tema FinTrack, bukan warna default Bootstrap */
+        .budget-table {
+            min-width: 740px;
+            margin-bottom: 0;
+
+            /* Variabel tabel Bootstrap 5.3 */
+            --bs-table-bg: var(--surface);
+            --bs-table-color: var(--ink);
+            --bs-table-border-color: var(--line);
+            --bs-table-striped-bg: var(--surface-soft);
+            --bs-table-striped-color: var(--ink);
+            --bs-table-hover-bg: var(--surface-soft);
+            --bs-table-hover-color: var(--ink);
+            --bs-table-accent-bg: transparent;
+
+            background-color: var(--surface);
+            color: var(--ink);
+        }
+
+        /* Bootstrap menggambar warna sel melalui background dan inset shadow.
+           Karena itu variabel tabel dan warna sel ditetapkan sekaligus. */
+        .budget-table > :not(caption) > * > * {
+            background-color: var(--surface);
+            color: var(--ink);
+            border-bottom-color: var(--line);
+            box-shadow: inset 0 0 0 9999px var(--surface);
+        }
+
+        .budget-table thead th {
+            background-color: var(--surface-soft);
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: .6px;
+            font-weight: 800;
+            padding: 12px 11px;
+            border-bottom-color: var(--line);
+            white-space: nowrap;
+            box-shadow: inset 0 0 0 9999px var(--surface-soft);
+        }
+
+        .budget-table tbody td {
+            background-color: var(--surface);
+            color: var(--ink);
+            padding: 14px 11px;
+            border-bottom-color: var(--line);
+            vertical-align: middle;
+            font-size: 10px;
+            box-shadow: inset 0 0 0 9999px var(--surface);
+        }
+
+        /* Penegasan khusus tema gelap agar tidak tertimpa style .table Bootstrap */
+        body[data-theme="dark"] .budget-table {
+            --bs-table-bg: var(--surface);
+            --bs-table-color: var(--ink);
+            --bs-table-border-color: var(--line);
+            --bs-table-striped-bg: var(--surface-soft);
+            --bs-table-striped-color: var(--ink);
+            --bs-table-hover-bg: var(--surface-soft);
+            --bs-table-hover-color: var(--ink);
+            --bs-table-accent-bg: transparent;
+        }
+
+        body[data-theme="dark"] .budget-table > :not(caption) > * > * {
+            background-color: var(--surface);
+            color: var(--ink);
+            border-color: var(--line);
+            box-shadow: inset 0 0 0 9999px var(--surface);
+        }
+
+        body[data-theme="dark"] .budget-table thead th {
+            background-color: var(--surface-soft);
+            color: var(--muted);
+            box-shadow: inset 0 0 0 9999px var(--surface-soft);
+        }
+
+        body[data-theme="dark"] .budget-table tbody td {
+            background-color: var(--surface);
+            color: var(--ink);
+            box-shadow: inset 0 0 0 9999px var(--surface);
+        }
+        .budget-category { display: flex; align-items: center; gap: 10px; min-width: 165px; }
+        .budget-category-icon { width: 34px; height: 34px; display: inline-grid; place-items: center; border-radius: 10px; background: var(--surface-soft); color: var(--primary); flex: 0 0 34px; }
+        .budget-category strong, .budget-category small { display: block; }
+        .budget-category strong { font-size: 11px; color: var(--ink); }
+        .budget-category small { font-size: 9px; color: var(--muted); margin-top: 2px; max-width: 175px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .budget-amount-main { display: block; font-weight: 800; color: var(--ink); white-space: nowrap; }
+        .budget-amount-sub { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; white-space: nowrap; }
+        .budget-progress-wrap { min-width: 130px; }
+        .budget-progress-track { height: 7px; background: var(--surface-soft); overflow: hidden; border-radius: 20px; margin: 0 0 5px; }
+        .budget-progress-bar { height: 100%; border-radius: inherit; background: var(--green); }
+        .budget-progress-bar.warning { background: var(--amber); }
+        .budget-progress-bar.danger { background: var(--red); }
+        .budget-progress-label { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 9px; }
+        .budget-status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 20px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+        .budget-status.success { color: var(--green); background: var(--green-soft); }
+        .budget-status.warning { color: var(--amber); background: var(--amber-soft); }
+        .budget-status.danger { color: var(--red); background: var(--red-soft); }
+        .budget-action-group { display: flex; justify-content: flex-end; gap: 5px; }
+        .budget-action-btn { width: 29px; height: 29px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); }
+        .budget-action-btn:hover { color: var(--primary); border-color: var(--primary); }
+        .budget-action-btn.danger:hover { color: var(--red); border-color: var(--red); }
+        .budget-empty { padding: 42px 15px; text-align: center; color: var(--muted); font-size: 11px; }
+        .budget-empty i { display: block; font-size: 30px; color: var(--primary); margin-bottom: 10px; }
+        .budget-empty strong { display: block; color: var(--ink); font: 800 13px Manrope, sans-serif; margin-bottom: 5px; }
+        .budget-toast { border-radius: 11px; font-size: 11px; }
+        .budget-modal .modal-content { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); }
+        .budget-modal .modal-header, .budget-modal .modal-footer { border-color: var(--line); }
+        .budget-modal .modal-title { font: 800 16px Manrope, sans-serif; }
+        .budget-modal .modal-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+        .budget-modal .form-label { color: var(--ink); font-size: 10px; font-weight: 700; }
+        .budget-modal .form-control, .budget-modal .form-select { background: var(--surface); color: var(--ink); border-color: var(--line); font-size: 11px; min-height: 40px; }
+        .budget-modal textarea.form-control { min-height: 76px; }
+        .budget-modal .btn-close { filter: var(--close-filter, none); }
+        body[data-theme="dark"] .budget-modal .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+        body[data-theme="dark"] .budget-modal .form-control, body[data-theme="dark"] .budget-modal .form-select { background: var(--surface); color: var(--ink); border-color: var(--line); }
+        .budget-validation { font-size: 10px; }
+        .budget-info { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 10px; line-height: 1.5; }
+        .budget-alert-summary { font-size: 10px; color: var(--muted); margin-top: 5px; }
+        @@media (max-width: 767.98px) {
+            .budget-panel { padding: 13px; }
+            .budget-filter { width: 100%; }
+            .budget-filter .filter-field { flex: 1; min-width: 120px; }
+            .budget-filter > button { flex: 1; }
+            .page-heading { align-items: flex-start; flex-direction: column; }
+            .page-heading-actions { width: 100%; }
+            .page-heading-actions .btn { width: 100%; }
+            .budget-modal .modal-dialog { margin: 10px; }
+        }
+
+    </style>
+}
+
+<div class="page-heading">
+                <div><div class="eyebrow">PERENCANAAN KEUANGAN</div><h1>Anggaran</h1><p>Tetapkan batas pengeluaran bulanan dan pantau realisasinya per kategori.</p></div>
+                <div class="page-heading-actions"><button class="btn btn-primary" type="button" data-open-budget-modal><i class="bi bi-plus-lg me-1"></i>Tambah anggaran</button></div>
+            </div>
+
+            @if (!Model.DatabaseConnected)
+            {
+                <div class="alert alert-warning budget-toast"><i class="bi bi-exclamation-triangle me-2"></i>Database belum dapat diakses. Periksa koneksi SQL Server, lalu muat ulang halaman.</div>
+            }
+            @if (TempData["BudgetSuccess"] is string successMessage) { <div class="alert alert-success budget-toast alert-dismissible fade show" role="alert"><i class="bi bi-check-circle me-2"></i>@successMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div> }
+            @if (TempData["BudgetError"] is string errorMessage) { <div class="alert alert-danger budget-toast alert-dismissible fade show" role="alert"><i class="bi bi-exclamation-circle me-2"></i>@errorMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div> }
+
+            <div class="panel-card budget-panel mb-4">
+                <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                    <div><div class="section-card-title"><h3>Periode anggaran</h3></div><p class="mb-0 mt-1" style="font-size:10px;color:var(--muted)">Pilih bulan dan tahun yang ingin kamu pantau.</p></div>
+                    <form asp-controller="Budgets" asp-action="Index" method="get" class="budget-filter">
+                        <div class="filter-field"><label class="form-label" for="monthFilter">Bulan</label><select class="form-select" id="monthFilter" name="month">@for (var i = 1; i <= 12; i++) { <option value="@i" selected="@(Model.SelectedMonth == i)">@monthNames[i - 1]</option> }</select></div>
+                        <div class="filter-field"><label class="form-label" for="yearFilter">Tahun</label><select class="form-select" id="yearFilter" name="year">@foreach (var item in yearOptions) { <option value="@item" selected="@(Model.SelectedYear == item)">@item</option> }</select></div>
+                        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-filter me-1"></i>Tampilkan</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row g-3 g-xl-4 mb-4">
+                <div class="col-12 col-md-4"><div class="metric-card budget-summary-card"><div class="metric-top"><span class="metric-label">Total anggaran</span><span class="metric-icon blue"><i class="bi bi-pie-chart"></i></span></div><strong class="metric-value">@Money(Model.TotalLimit)</strong><span class="metric-foot">@Model.BudgetCount kategori pada @monthNames[Model.SelectedMonth - 1] @Model.SelectedYear</span></div></div>
+                <div class="col-12 col-md-4"><div class="metric-card budget-summary-card"><div class="metric-top"><span class="metric-label">Total pengeluaran terpantau</span><span class="metric-icon rose"><i class="bi bi-graph-down-arrow"></i></span></div><strong class="metric-value">@Money(Model.TotalSpent)</strong><span class="metric-foot">Dihitung dari transaksi kategori yang memiliki anggaran</span></div></div>
+                <div class="col-12 col-md-4"><div class="metric-card budget-summary-card"><div class="metric-top"><span class="metric-label">Sisa anggaran</span><span class="metric-icon @(Model.RemainingAmount >= 0 ? "mint" : "rose")"><i class="bi bi-wallet2"></i></span></div><strong class="metric-value">@Money(Model.RemainingAmount)</strong><span class="metric-foot">@(Model.RemainingAmount >= 0 ? "Dana masih tersedia" : "Pengeluaran telah melebihi batas")</span></div></div>
+            </div>
+
+            @if (Model.OverBudgetCount > 0 || Model.NearLimitCount > 0)
+            {
+                <div class="alert @(Model.OverBudgetCount > 0 ? "alert-danger" : "alert-warning") budget-toast d-flex align-items-start gap-2"><i class="bi @(Model.OverBudgetCount > 0 ? "bi-exclamation-triangle" : "bi-info-circle") mt-1"></i><div>@if (Model.OverBudgetCount > 0) { <strong>@Model.OverBudgetCount kategori telah melewati anggaran.</strong><span> Cek rincian di bawah dan sesuaikan pengeluaran berikutnya.</span> } else { <strong>@Model.NearLimitCount kategori hampir mencapai batas.</strong><span> Penggunaan anggaran sudah mencapai minimal 80%.</span> }</div></div>
+            }
+
+            <div class="panel-card budget-panel">
+                <div class="panel-header"><div><h3>Rincian anggaran</h3><p>Pengeluaran aktual dibandingkan batas masing-masing kategori.</p></div><span class="badge rounded-pill text-bg-light" style="font-size:9px;color:var(--muted)!important">@Model.BudgetCount kategori</span></div>
+                @if (Model.Budgets.Count == 0)
+                {
+                    <div class="budget-empty"><i class="bi bi-pie-chart"></i><strong>Belum ada anggaran untuk periode ini</strong>Buat anggaran untuk kategori pengeluaran agar penggunaan dana dapat dipantau.<div class="mt-3"><button type="button" class="btn btn-primary" data-open-budget-modal><i class="bi bi-plus-lg me-1"></i>Buat anggaran pertama</button></div></div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table budget-table align-middle">
+                            <thead><tr><th>KATEGORI</th><th>TERPAKAI</th><th>SISA</th><th>PROGRES PENGGUNAAN</th><th>STATUS</th><th class="text-end">AKSI</th></tr></thead>
+                            <tbody>
+                            @foreach (var budget in Model.Budgets)
+                            {
+                                var progress = budget.ProgressPercentage.ToString("0.#", CultureInfo.InvariantCulture);
+                                var width = budget.ProgressBarWidth.ToString("0.#", CultureInfo.InvariantCulture);
+                                <tr>
+                                    <td><div class="budget-category"><span class="budget-category-icon" style="color:@(budget.CategoryColor ?? "var(--primary)")"><i class="bi @(string.IsNullOrWhiteSpace(budget.CategoryIcon) ? "bi-tag" : budget.CategoryIcon)"></i></span><span><strong>@budget.CategoryName</strong><small>@(string.IsNullOrWhiteSpace(budget.Note) ? "Anggaran bulanan" : budget.Note)</small></span></div></td>
+                                    <td><span class="budget-amount-main">@Money(budget.SpentAmount)</span><span class="budget-amount-sub">dari @Money(budget.LimitAmount)</span></td>
+                                    <td><span class="budget-amount-main @(budget.RemainingAmount < 0 ? "text-danger" : "")">@Money(budget.RemainingAmount)</span><span class="budget-amount-sub">@((budget.RemainingAmount < 0) ? "melewati batas" : "tersedia")</span></td>
+                                    <td><div class="budget-progress-wrap"><div class="budget-progress-track"><div class="budget-progress-bar @budget.StatusClass" style="width:@(width)%"></div></div><div class="budget-progress-label"><span>@progress% terpakai</span><span>@Money(budget.LimitAmount)</span></div></div></td>
+                                    <td><span class="budget-status @budget.StatusClass"><i class="bi @(budget.IsOverBudget ? "bi-exclamation-circle" : budget.IsNearLimit ? "bi-exclamation-triangle" : "bi-check-circle")"></i>@budget.StatusLabel</span></td>
+                                    <td><div class="budget-action-group"><button type="button" class="budget-action-btn" title="Edit anggaran" aria-label="Edit anggaran @budget.CategoryName" data-edit-budget data-id="@budget.Id" data-category-id="@budget.CategoryId" data-month="@Model.SelectedMonth" data-year="@Model.SelectedYear" data-limit="@budget.LimitAmount.ToString(CultureInfo.InvariantCulture)" data-note="@budget.Note"><i class="bi bi-pencil"></i></button><form asp-controller="Budgets" asp-action="Delete" method="post" class="m-0" data-confirm-budget-delete data-category-name="@budget.CategoryName">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@budget.Id" /><input type="hidden" name="month" value="@Model.SelectedMonth" /><input type="hidden" name="year" value="@Model.SelectedYear" /><button type="submit" class="budget-action-btn danger" title="Hapus anggaran" aria-label="Hapus anggaran @budget.CategoryName"><i class="bi bi-trash3"></i></button></form></div></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                <div class="budget-info mt-3"><i class="bi bi-info-circle me-1"></i>Pengeluaran dihitung otomatis dari transaksi bertipe Pengeluaran pada kategori dan periode yang sama. Mengedit atau menghapus transaksi akan memperbarui progres anggaran secara otomatis. Transfer antar rekening tidak dihitung sebagai pengeluaran.</div>
+            </div>
+
+            <footer class="app-footer"><span>© @DateTime.Today.Year FinTrack. Personal Finance Management.</span><span><i class="bi bi-database-check me-1"></i>Anggaran dan realisasi dibaca dari SQL Server</span></footer>
+
+<div class="modal fade budget-modal" id="budgetModal" tabindex="-1" aria-labelledby="budgetModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <form asp-controller="Budgets" asp-action="Save" method="post" id="budgetForm">
+            @Html.AntiForgeryToken()
+            <div class="modal-header"><div><h5 class="modal-title" id="budgetModalTitle">Tambah anggaran</h5><p class="modal-subtitle" id="budgetModalDescription">Tentukan batas pengeluaran kategori untuk satu bulan.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+            <div class="modal-body">
+                <div asp-validation-summary="ModelOnly" class="text-danger budget-validation mb-2"></div>
+                <input asp-for="BudgetForm.Id" type="hidden" />
+                <div class="mb-3"><label asp-for="BudgetForm.CategoryId" class="form-label">Kategori pengeluaran</label><select asp-for="BudgetForm.CategoryId" class="form-select" id="BudgetForm_CategoryId"><option value="">Pilih kategori</option>@foreach (var category in Model.Categories) { <option value="@category.Id">@category.Name</option> }</select><span asp-validation-for="BudgetForm.CategoryId" class="text-danger budget-validation"></span></div>
+                <div class="row g-3 mb-3"><div class="col-7"><label asp-for="BudgetForm.Month" class="form-label">Bulan</label><select asp-for="BudgetForm.Month" class="form-select" id="BudgetForm_Month">@for (var i = 1; i <= 12; i++) { <option value="@i">@monthNames[i - 1]</option> }</select><span asp-validation-for="BudgetForm.Month" class="text-danger budget-validation"></span></div><div class="col-5"><label asp-for="BudgetForm.Year" class="form-label">Tahun</label><input asp-for="BudgetForm.Year" class="form-control" type="number" min="2000" max="2100" id="BudgetForm_Year" /><span asp-validation-for="BudgetForm.Year" class="text-danger budget-validation"></span></div></div>
+                <div class="mb-3"><label asp-for="BudgetForm.LimitAmount" class="form-label">Batas anggaran (Rp)</label><input asp-for="BudgetForm.LimitAmount" class="form-control" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 1500000" id="BudgetForm_LimitAmount" /><span asp-validation-for="BudgetForm.LimitAmount" class="text-danger budget-validation"></span></div>
+                <div class="mb-2"><label asp-for="BudgetForm.Note" class="form-label">Catatan <span class="fw-normal text-muted">(opsional)</span></label><textarea asp-for="BudgetForm.Note" class="form-control" rows="2" maxlength="500" placeholder="Contoh: Batas belanja kebutuhan harian"></textarea><span asp-validation-for="BudgetForm.Note" class="text-danger budget-validation"></span></div>
+                <div class="budget-info mt-3"><i class="bi bi-lightbulb me-1"></i>Satu kategori hanya dapat memiliki satu anggaran untuk setiap bulan dan tahun. Anggaran tidak mengubah saldo rekening.</div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="saveBudgetButton">Simpan anggaran</button></div>
+        </form>
+    </div></div>
+</div>
+
+
+@section Scripts {
+<script>
+(() => {
+    'use strict';
+    const modalElement = document.getElementById('budgetModal');
+    const form = document.getElementById('budgetForm');
+    const modal = modalElement ? bootstrap.Modal.getOrCreateInstance(modalElement) : null;
+    const defaultMonth = '@Model.SelectedMonth';
+    const defaultYear = '@Model.SelectedYear';
+
+    document.querySelectorAll('[data-open-budget-modal]').forEach(button => {
+        button.addEventListener('click', () => {
+            form.reset();
+            document.getElementById('BudgetForm_Id').value = '';
+            document.getElementById('BudgetForm_CategoryId').value = '';
+            document.getElementById('BudgetForm_Month').value = defaultMonth;
+            document.getElementById('BudgetForm_Year').value = defaultYear;
+            document.getElementById('BudgetForm_LimitAmount').value = '';
+            document.getElementById('budgetModalTitle').textContent = 'Tambah anggaran';
+            document.getElementById('budgetModalDescription').textContent = 'Tentukan batas pengeluaran kategori untuk satu bulan.';
+            document.getElementById('saveBudgetButton').textContent = 'Simpan anggaran';
+            modal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-edit-budget]').forEach(button => {
+        button.addEventListener('click', () => {
+            document.getElementById('BudgetForm_Id').value = button.dataset.id || '';
+            document.getElementById('BudgetForm_CategoryId').value = button.dataset.categoryId || '';
+            document.getElementById('BudgetForm_Month').value = button.dataset.month || defaultMonth;
+            document.getElementById('BudgetForm_Year').value = button.dataset.year || defaultYear;
+            document.getElementById('BudgetForm_LimitAmount').value = button.dataset.limit || '';
+            document.getElementById('BudgetForm_Note').value = button.dataset.note || '';
+            document.getElementById('budgetModalTitle').textContent = 'Edit anggaran';
+            document.getElementById('budgetModalDescription').textContent = 'Perbarui batas pengeluaran kategori ini.';
+            document.getElementById('saveBudgetButton').textContent = 'Simpan perubahan';
+            modal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-confirm-budget-delete]').forEach(formElement => {
+        formElement.addEventListener('submit', event => {
+            const categoryName = formElement.dataset.categoryName || 'kategori ini';
+            if (!window.confirm(`Hapus anggaran untuk "${categoryName}"? Riwayat transaksi tidak akan dihapus.`)) event.preventDefault();
+        });
+    });
+
+    const modalToOpen = '@Model.OpenModal';
+    if (modalToOpen === 'budgetModal' && modal) modal.show();
+})();
+
+document.querySelectorAll('.budget-toast[role="alert"]').forEach(toast => {
+    window.setTimeout(() => {
+        toast.classList.remove('show');
+        window.setTimeout(() => toast.remove(), 250);
+    }, 5000);
+});
+</script>
+}

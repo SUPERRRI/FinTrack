@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="FinTrack — aplikasi pengelolaan keuangan pribadi." name="description"/>
+<title>Dashboard | FinTrack</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="assets/css/fintrack.css" rel="stylesheet"/>
+</head>
+<body data-theme="light">
+<div class="app-shell">
+<aside class="sidebar d-none d-lg-flex">
+<div class="brand-lockup">
+<div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+<div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div>
+</div>
+<div class="workspace-switcher">
+<div class="workspace-avatar">AR</div>
+<div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div>
+<i class="bi bi-chevron-down ms-auto"></i>
+</div>
+<div class="nav-section-label">MENU UTAMA</div>
+<a class="nav-link active" href="index.html"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+<a class="nav-link" href="transactions.html"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
+<a class="nav-link" href="wallets.html"><i class="bi bi-wallet2"></i><span>Rekening &amp; Dompet</span></a>
+<a class="nav-link" href="budgets.html"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
+<a class="nav-link" href="goals.html"><i class="bi bi-bullseye"></i><span>Target Tabungan</span></a>
+<a class="nav-link" href="bills.html"><i class="bi bi-calendar2-check"></i><span>Tagihan &amp; Pengingat</span></a>
+<a class="nav-link" href="reports.html"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
+<a class="nav-link" href="settings.html"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
+<div class="sidebar-bottom">
+<div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><a href="reports.html">Lihat ringkasan <i class="bi bi-arrow-right"></i></a></div>
+<a class="nav-link" href="settings.html"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
+<div class="sidebar-user"><div class="user-avatar">AR</div><div class="user-copy"><strong>Aditya Rizky</strong><small>Pengguna personal</small></div><button aria-label="Menu pengguna" class="icon-btn"><i class="bi bi-three-dots"></i></button></div>
+</div></aside>
+<div aria-labelledby="mobileNavLabel" class="offcanvas offcanvas-start mobile-sidebar" id="mobileNav" tabindex="-1">
+<div class="offcanvas-header"><h5 class="offcanvas-title" id="mobileNavLabel">Navigasi FinTrack</h5><button aria-label="Tutup" class="btn-close" data-bs-dismiss="offcanvas" type="button"></button></div>
+<div class="offcanvas-body">
+<div class="brand-lockup">
+<div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+<div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div>
+</div>
+<div class="workspace-switcher">
+<div class="workspace-avatar">AR</div>
+<div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div>
+<i class="bi bi-chevron-down ms-auto"></i>
+</div>
+<div class="nav-section-label">MENU UTAMA</div>
+<a class="nav-link active" href="index.html"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+<a class="nav-link" href="transactions.html"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
+<a class="nav-link" href="wallets.html"><i class="bi bi-wallet2"></i><span>Rekening &amp; Dompet</span></a>
+<a class="nav-link" href="budgets.html"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
+<a class="nav-link" href="goals.html"><i class="bi bi-bullseye"></i><span>Target Tabungan</span></a>
+<a class="nav-link" href="bills.html"><i class="bi bi-calendar2-check"></i><span>Tagihan &amp; Pengingat</span></a>
+<a class="nav-link" href="reports.html"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
+<a class="nav-link" href="settings.html"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
+<div class="sidebar-bottom">
+<div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><a href="reports.html">Lihat ringkasan <i class="bi bi-arrow-right"></i></a></div>
+<a class="nav-link" href="settings.html"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
+<div class="sidebar-user"><div class="user-avatar">AR</div><div class="user-copy"><strong>Aditya Rizky</strong><small>Pengguna personal</small></div><button aria-label="Menu pengguna" class="icon-btn"><i class="bi bi-three-dots"></i></button></div>
+</div></div>
+</div>
+<main class="main-panel">
+<header class="topbar">
+<div class="d-flex align-items-center gap-3">
+<button aria-label="Buka navigasi" class="icon-btn mobile-menu d-lg-none" data-bs-target="#mobileNav" data-bs-toggle="offcanvas"><i class="bi bi-list"></i></button>
+<div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>Dashboard</strong></div>
+</div>
+<div class="topbar-actions">
+<div class="topbar-date d-none d-md-flex"><i class="bi bi-calendar3"></i><span id="todayLabel">Selasa, 17 November 2026</span></div>
+<button aria-label="Ganti tema" class="icon-btn" id="themeToggle" title="Ganti tema"><i class="bi bi-moon-stars"></i></button>
+<div class="dropdown">
+<button aria-expanded="false" aria-label="Notifikasi" class="icon-btn notification-trigger" data-bs-toggle="dropdown"><i class="bi bi-bell"></i><span class="notification-dot"></span></button>
+<div class="dropdown-menu dropdown-menu-end notification-menu"><div class="dropdown-heading"><strong>Notifikasi</strong><a href="bills.html">Lihat semua</a></div><div class="notification-item"><span class="notification-symbol warning"><i class="bi bi-calendar-event"></i></span><div><strong>Tagihan internet</strong><small>Jatuh tempo dalam 2 hari</small></div></div><div class="notification-item"><span class="notification-symbol success"><i class="bi bi-check2-circle"></i></span><div><strong>Transaksi tersimpan</strong><small>Pengeluaran berhasil dicatat</small></div></div></div>
+</div>
+<div class="topbar-profile"><div class="user-avatar">AR</div><div class="topbar-profile-copy d-none d-md-block"><strong>Aditya Rizky</strong><small>Personal</small></div><i class="bi bi-chevron-down small text-muted"></i></div>
+</div>
+</header>
+<section class="page-content">
+<div class="page-heading"><div><div class="eyebrow">PERSONAL FINANCE</div><h1>Dashboard</h1><p>Lihat kondisi keuanganmu secara menyeluruh.</p></div><div class="page-heading-actions"><button class="btn btn-primary" data-bs-target="#transactionModal" data-bs-toggle="modal" data-transaction-type="expense"><i class="bi bi-plus-lg me-1"></i>Tambah transaksi</button></div></div>
+<div class="row g-3 g-xl-4 mb-4">
+<div class="col-12 col-xl-8"><div class="balance-card"><div class="balance-card-top"><div><span class="balance-label">TOTAL SALDO</span><span class="balance-period"><i class="bi bi-arrow-repeat"></i> Diperbarui hari ini</span></div><button aria-label="Opsi saldo" class="balance-more" id="balanceMoreButton" title="Lihat rekening &amp; dompet" type="button"><i class="bi bi-three-dots"></i></button></div><div class="balance-amount"><span id="dashboardTotalBalance">Rp 0</span></div><div class="balance-meta"><span><i class="bi bi-shield-check"></i> <span id="dashboardWalletCount">Total dari 0 rekening</span></span><span class="balance-growth"><i class="bi bi-arrow-left-right"></i> <span id="dashboardBalanceTrend">Belum ada transaksi bulan ini</span></span></div><div class="balance-decoration decor-one"></div><div class="balance-decoration decor-two"></div></div></div>
+<div class="col-12 col-xl-4"><div class="quick-action-card"><div class="section-card-title"><div><h3>Aksi cepat</h3><p>Catat aktivitas keuangan</p></div><span class="soft-icon purple"><i class="bi bi-lightning-charge"></i></span></div><div class="quick-actions"><button class="quick-action" data-bs-target="#transactionModal" data-bs-toggle="modal" data-transaction-type="income"><span class="quick-action-icon income"><i class="bi bi-plus-lg"></i></span><span><strong>Tambah pemasukan</strong><small>Catat uang masuk</small></span><i class="bi bi-arrow-up-right ms-auto"></i></button><button class="quick-action" data-bs-target="#transactionModal" data-bs-toggle="modal" data-transaction-type="expense"><span class="quick-action-icon expense"><i class="bi bi-dash-lg"></i></span><span><strong>Tambah pengeluaran</strong><small>Catat uang keluar</small></span><i class="bi bi-arrow-up-right ms-auto"></i></button></div></div></div>
+</div>
+<div class="row g-3 g-xl-4 mb-4">
+<div class="col-12 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-icon mint"><i class="bi bi-arrow-down-left"></i></span><span class="metric-change positive" id="dashboardIncomeChange"><i class="bi bi-dash"></i> Memuat data</span></div><span class="metric-label">Pemasukan bulan ini</span><strong class="metric-value" id="dashboardIncome">Rp 0</strong><span class="metric-foot" id="dashboardIncomeFoot">Menghitung data keuangan...</span></div></div>
+<div class="col-12 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-icon rose"><i class="bi bi-arrow-up-right"></i></span><span class="metric-change negative" id="dashboardExpenseChange"><i class="bi bi-dash"></i> Memuat data</span></div><span class="metric-label">Pengeluaran bulan ini</span><strong class="metric-value" id="dashboardExpense">Rp 0</strong><span class="metric-foot" id="dashboardExpenseFoot">Menghitung data keuangan...</span></div></div>
+<div class="col-12 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-icon blue"><i class="bi bi-wallet2"></i></span><span class="metric-change neutral" id="dashboardBudgetChange"><i class="bi bi-dash"></i> Memuat data</span></div><span class="metric-label">Sisa anggaran</span><strong class="metric-value" id="dashboardBudgetRemaining">Rp 0</strong><span class="metric-foot" id="dashboardBudgetFoot">Menghitung data keuangan...</span></div></div>
+</div>
+<div class="row g-3 g-xl-4 mb-4">
+<div class="col-12 col-xl-8"><div class="panel-card h-100"><div class="panel-header"><div><h3>Arus kas</h3><p>Perbandingan pemasukan dan pengeluaran</p></div><select aria-label="Periode grafik" class="form-select form-select-sm compact-select" id="cashflowPeriod" value="7"><option value="7">7 bulan terakhir</option><option value="12">12 bulan terakhir</option></select></div><div class="chart-legend"><span><i class="legend-dot income-dot"></i>Pemasukan</span><span><i class="legend-dot expense-dot"></i>Pengeluaran</span></div><div class="cash-chart"><div class="chart-y-labels" id="cashflowYAxisLabels"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></div><div class="chart-plot"><div class="chart-grid"><i></i><i></i><i></i><i></i><i></i></div><svg aria-label="Grafik arus kas tujuh bulan" id="cashflowSvg" preserveaspectratio="none" role="img" viewbox="0 0 720 230"></svg><div class="chart-x-labels" id="cashflowMonthLabels"></div></div></div></div></div>
+<div class="col-12 col-xl-4"><div class="panel-card h-100"><div class="panel-header"><div><h3>Pengeluaran</h3><p>Berdasarkan kategori</p></div><a class="text-action" href="reports.html" id="dashboardDetailsLink">Detail <i class="bi bi-arrow-up-right"></i></a></div><div class="donut-wrap"><div class="donut-chart"><div class="donut-center"><strong id="dashboardExpenseDonutTotal">Rp 0</strong><small>Total keluar</small></div></div></div><div class="category-legend" id="dashboardCategoryLegend"></div></div></div>
+</div>
+<div class="row g-3 g-xl-4">
+<div class="col-12 col-xl-8"><div class="panel-card"><div class="panel-header"><div><h3>Transaksi terbaru</h3><p>Aktivitas keuangan terakhir</p></div><a class="text-action" href="transactions.html">Lihat semua <i class="bi bi-arrow-right"></i></a></div><div class="table-responsive"><table class="table fin-table align-middle mb-0"><thead><tr><th>TRANSAKSI</th><th>KATEGORI</th><th>TANGGAL</th><th>REKENING</th><th class="text-end">NOMINAL</th></tr></thead><tbody id="dashboardRecentTransactions"><tr><td class="text-center" colspan="5">Memuat transaksi...</td></tr></tbody></table></div></div></div>
+<div class="col-12 col-xl-4"><div class="panel-card"><div class="panel-header"><div><h3>Tagihan mendatang</h3><p>Jangan sampai terlewat</p></div><a class="text-action" href="bills.html">Semua</a></div><div class="bill-mini-list" id="dashboardUpcomingBills">Memuat tagihan...</div><a class="bill-add-link" href="bills.html"><i class="bi bi-plus-circle"></i> Tambah pengingat tagihan</a></div>
+<div class="panel-card savings-highlight mt-3" id="dashboardSavingsGoal"><div class="savings-head"><span class="soft-icon gold"><i class="bi bi-piggy-bank"></i></span><span class="badge-soft success" id="dashboardGoalStatus">Memuat</span></div><h3>Memuat target tabungan...</h3><p id="dashboardGoalTarget"></p><div class="d-flex justify-content-between small mb-2"><strong id="dashboardGoalSaved">Rp 0</strong><span id="dashboardGoalPercent">0%</span></div><div class="progress fin-progress"><div class="progress-bar" style="width:0%"></div></div><a class="text-action mt-3 d-inline-flex" href="goals.html">Lihat target <i class="bi bi-arrow-right"></i></a></div></div>
+</div>
+<div aria-hidden="true" class="modal fade" id="transactionModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content fin-modal"><div class="modal-header"><div><h5 class="modal-title">Tambah transaksi</h5><p class="modal-subtitle">Catat aktivitas keuanganmu.</p></div><button aria-label="Tutup" class="btn-close" data-bs-dismiss="modal" type="button"></button></div><form id="transactionForm"><div class="modal-body"><div class="transaction-type-toggle"><label><input name="type" type="radio" value="income"/><span><i class="bi bi-arrow-down-left"></i> Pemasukan</span></label><label><input checked="" name="type" type="radio" value="expense"/><span><i class="bi bi-arrow-up-right"></i> Pengeluaran</span></label></div><div class="mb-3"><label class="form-label">Nama transaksi</label><input class="form-control" name="name" placeholder="Contoh: Makan siang" required=""/></div><div class="mb-3"><label class="form-label" for="dashboardTransactionNote">Catatan (opsional)</label><input class="form-control" id="dashboardTransactionNote" name="note" placeholder="Tambahkan catatan transaksi"/></div><div class="row g-3"><div class="col-6"><label class="form-label">Nominal (Rp)</label><input class="form-control" min="1" name="amount" placeholder="85000" required="" type="number"/></div><div class="col-6"><label class="form-label">Tanggal</label><input class="form-control" name="date" required="" type="date"/></div><div class="col-6"><label class="form-label">Kategori</label><select class="form-select" id="dashboardTransactionCategory" name="category"><option disabled="" selected="" value="">Pilih kategori</option></select></div><div class="col-6"><label class="form-label">Rekening</label><select class="form-select" id="dashboardTransactionWallet" name="wallet"><option disabled="" selected="" value="">Pilih rekening</option></select></div></div></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal" type="button">Batal</button><button class="btn btn-primary" type="submit">Simpan transaksi</button></div></form></div></div></div>
+<footer class="app-footer"><span>© 2026 FinTrack. Dibuat untuk membantu keputusan finansial yang lebih baik.</span><span><i class="bi bi-shield-check me-1"></i>Prototype frontend · Data tersimpan di browser</span></footer>
+</section>
+</main>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div aria-atomic="true" aria-live="polite" class="toast app-toast" id="appToast" role="status"><div class="d-flex"><div class="toast-body"><i class="bi bi-check-circle-fill me-2"></i><span id="toastMessage">Berhasil.</span></div><button aria-label="Tutup" class="btn-close me-2 m-auto" data-bs-dismiss="toast" type="button"></button></div></div></div>
+<script crossorigin="anonymous" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0B0hGzo9y5Bp9mYanr8Bu" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/fintrack.js"></script>
+<script src="assets/js/dashboard.js"></script></body></html>

@@ -1,0 +1,61 @@
+@page
+@model FinTrack.Web.Areas.Identity.Pages.Account.RegisterModel
+@{
+    Layout = "/Areas/Identity/Pages/_AuthLayout.cshtml";
+    ViewData["Title"] = "Buat akun";
+}
+
+<div class="auth-card-content">
+    <div class="auth-form-kicker">MULAI GRATIS</div>
+    <h2 class="auth-title">Buat akun FinTrack</h2>
+    <p class="auth-subtitle">Satu akun untuk mengelola semua catatan keuanganmu.</p>
+
+    <form method="post" class="auth-form" asp-route-returnUrl="@Model.ReturnUrl">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="auth-validation-summary" role="alert"></div>
+
+        <div class="auth-field">
+            <label asp-for="Input.FullName">Nama lengkap</label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon" aria-hidden="true">♙</span>
+                <input asp-for="Input.FullName" class="auth-input" placeholder="Masukkan nama lengkap" autocomplete="name" autofocus />
+            </div>
+            <span asp-validation-for="Input.FullName" class="auth-field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="Input.Email">Alamat email</label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon" aria-hidden="true">✉</span>
+                <input asp-for="Input.Email" class="auth-input" placeholder="nama@email.com" autocomplete="email" />
+            </div>
+            <span asp-validation-for="Input.Email" class="auth-field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="Input.Password">Kata sandi</label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon" aria-hidden="true">♙</span>
+                <input asp-for="Input.Password" class="auth-input auth-password-input" placeholder="Buat kata sandi" autocomplete="new-password" />
+                <button class="auth-password-toggle" type="button" data-password-toggle="Input_Password" aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
+            <span asp-validation-for="Input.Password" class="auth-field-error"></span>
+            <small class="auth-field-hint">Minimal 8 karakter, berisi huruf besar, huruf kecil, dan angka.</small>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="Input.ConfirmPassword">Konfirmasi kata sandi</label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon" aria-hidden="true">♙</span>
+                <input asp-for="Input.ConfirmPassword" class="auth-input auth-password-input" placeholder="Ulangi kata sandi" autocomplete="new-password" />
+                <button class="auth-password-toggle" type="button" data-password-toggle="Input_ConfirmPassword" aria-label="Tampilkan konfirmasi kata sandi">Lihat</button>
+            </div>
+            <span asp-validation-for="Input.ConfirmPassword" class="auth-field-error"></span>
+        </div>
+
+        <button type="submit" class="auth-submit">Buat akun <span aria-hidden="true">→</span></button>
+    </form>
+
+    <p class="auth-switch">Sudah punya akun? <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Masuk di sini</a></p>
+    <p class="auth-legal">Dengan membuat akun, kamu menyetujui penggunaan FinTrack untuk pencatatan keuangan pribadi.</p>
+</div>

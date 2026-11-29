@@ -1,0 +1,49 @@
+@page
+@model FinTrack.Web.Areas.Identity.Pages.Account.LoginModel
+@{
+    Layout = "/Areas/Identity/Pages/_AuthLayout.cshtml";
+    ViewData["Title"] = "Masuk";
+}
+
+<div class="auth-card-content auth-login-content">
+    <div class="auth-form-kicker">SELAMAT DATANG KEMBALI</div>
+    <h2 class="auth-title">Masuk ke FinTrack</h2>
+    <p class="auth-subtitle">Lanjutkan mengelola keuanganmu dengan lebih teratur.</p>
+
+    <form method="post" class="auth-form" asp-route-returnUrl="@Model.ReturnUrl">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="auth-validation-summary" role="alert"></div>
+
+        <div class="auth-field">
+            <label asp-for="Input.Email">Alamat email</label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon" aria-hidden="true">✉</span>
+                <input asp-for="Input.Email" class="auth-input" placeholder="nama@email.com" autocomplete="username" autofocus />
+            </div>
+            <span asp-validation-for="Input.Email" class="auth-field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <div class="auth-label-row">
+                <label asp-for="Input.Password">Kata sandi</label>
+                <a class="auth-small-link" asp-area="Identity" asp-page="/Account/ForgotPassword">Lupa kata sandi?</a>
+            </div>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon" aria-hidden="true">♙</span>
+                <input asp-for="Input.Password" class="auth-input auth-password-input" placeholder="Masukkan kata sandi" autocomplete="current-password" />
+                <button class="auth-password-toggle" type="button" data-password-toggle="Input_Password" aria-label="Tampilkan kata sandi">Lihat</button>
+            </div>
+            <span asp-validation-for="Input.Password" class="auth-field-error"></span>
+        </div>
+
+        <label class="auth-check-row">
+            <input asp-for="Input.RememberMe" />
+            <span>Ingat saya di perangkat ini</span>
+        </label>
+
+        <button type="submit" class="auth-submit">Masuk <span aria-hidden="true">→</span></button>
+    </form>
+
+    <p class="auth-switch">Belum punya akun? <a asp-area="Identity" asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl">Daftar sekarang</a></p>
+    <div class="auth-security-note"><span aria-hidden="true">✓</span> Akun dilindungi oleh autentikasi FinTrack.</div>
+</div>

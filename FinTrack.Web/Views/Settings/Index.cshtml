@@ -1,0 +1,542 @@
+@model SettingsIndexViewModel
+@{
+    ViewData["Title"] = "Pengaturan";
+    ViewData["ActiveMenu"] = "Settings";
+    ViewData["PreferredTheme"] = Model.PreferredTheme;
+    ViewData["ReduceMotion"] = Model.ReduceMotion;
+    ViewData["DisplayName"] = Model.DisplayName;
+    ViewData["AvatarUrl"] = Model.AvatarUrl;
+    ViewData["UnreadNotificationCount"] = Model.UnreadNotificationCount;
+    ViewData["ThemeController"] = "Settings";
+
+    var initials = string.Join("", Model.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[..1])).ToUpperInvariant();
+    if (string.IsNullOrWhiteSpace(initials)) initials = "FT";
+
+    var incomeCategories = Model.Categories.Where(c => string.Equals(c.Type, "Income", StringComparison.OrdinalIgnoreCase)).ToList();
+    var expenseCategories = Model.Categories.Where(c => string.Equals(c.Type, "Expense", StringComparison.OrdinalIgnoreCase)).ToList();
+}
+
+@section Styles {
+    <style>
+        .settings-section { scroll-margin-top: 94px; }
+        .settings-section .form-control,
+        .settings-section .form-select { font-size: 11px; }
+        .settings-form-divider { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+        .category-settings-list > .category-settings-group { display: block; padding: 12px 14px; }
+        .category-settings-list > .category-settings-group:last-child { border-bottom: 1px solid var(--line); }
+        @@media (max-width: 767.98px) {
+            .profile-edit { flex-direction: column; align-items: flex-start; }
+            .setting-row { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PERSONAL FINANCE</div>
+        <h1>Pengaturan</h1>
+        <p>Atur profil dan preferensi pengalaman FinTrack.</p>
+    </div>
+    <div class="page-heading-actions"></div>
+</div>
+
+@if (TempData["SettingsSuccess"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+    </div>
+}
+@if (TempData["SettingsError"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+    </div>
+}
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">
+        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-circle me-1"></i>Periksa kembali isian formulir:</div>
+        <div asp-validation-summary="All" class="small mb-0"></div>
+    </div>
+}
+
+<div class="settings-layout">
+    <nav class="settings-nav panel-card" aria-label="Navigasi pengaturan">
+        <a href="#profile" class="settings-nav-link active"><i class="bi bi-person"></i>Profil pribadi</a>
+        <a href="#preferences" class="settings-nav-link"><i class="bi bi-sliders"></i>Preferensi</a>
+        <a href="#categories" class="settings-nav-link"><i class="bi bi-tags"></i>Kategori transaksi</a>
+        <a href="#security" class="settings-nav-link"><i class="bi bi-shield-lock"></i>Keamanan akun</a>
+        <a href="#notifications" class="settings-nav-link"><i class="bi bi-bell"></i>Notifikasi</a>
+    </nav>
+
+    <div class="settings-content">
+        <section class="panel-card settings-section" id="profile">
+            <div class="panel-header">
+                <div>
+                    <h3>Profil pribadi</h3>
+                    <p>Informasi dasar akun FinTrack kamu.</p>
+                </div>
+            </div>
+
+            <div class="profile-edit">
+                <div class="profile-large-avatar @(Model.AvatarUrl is not null ? "has-profile-photo" : "")" id="profileLargeAvatar">
+                    @if (Model.AvatarUrl is not null)
+                    {
+                        <img src="@Model.AvatarUrl" alt="Foto profil @Model.DisplayName" id="profileAvatarPreviewImg" />
+                    }
+                    else
+                    {
+                        <span id="profileAvatarInitials">@initials</span>
+                    }
+                    <button type="button" id="profilePhotoButton" aria-label="Ubah foto profil" title="Pilih foto profil">
+                        <i class="bi bi-camera"></i>
+                    </button>
+                </div>
+                <div>
+                    <strong class="d-block">Foto profil</strong>
+                    <p>Gunakan gambar JPG, PNG, atau WebP dengan ukuran maksimal 2 MB.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="profilePhotoChoose">Pilih foto</button>
+                        <form asp-action="RemoveAvatar" method="post" class="d-inline m-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm" id="removeProfilePhotoButton" @(Model.AvatarUrl is null ? "disabled" : "")>
+                                Hapus foto
+                            </button>
+                        </form>
+                    </div>
+                    <small class="profile-photo-status" id="profilePhotoStatus" aria-live="polite">
+                        @(Model.AvatarUrl is not null ? "Foto profil tersimpan di akun kamu." : "Belum ada foto profil tersimpan.")
+                    </small>
+                </div>
+            </div>
+
+            <form class="settings-form" asp-action="UpdateProfile" method="post" enctype="multipart/form-data" id="profileForm">
+                @Html.AntiForgeryToken()
+                <input asp-for="ProfileForm.AvatarFile" type="file" id="profilePhotoInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="d-none" />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="ProfileForm.DisplayName">Nama lengkap</label>
+                        <input class="form-control" asp-for="ProfileForm.DisplayName" id="profileName" maxlength="100" required />
+                        <span asp-validation-for="ProfileForm.DisplayName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="profileEmail">Alamat email</label>
+                        <input class="form-control" id="profileEmail" value="@Model.Email" disabled />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="ProfileForm.PhoneNumber">Nomor telepon</label>
+                        <input class="form-control" asp-for="ProfileForm.PhoneNumber" id="profilePhone" maxlength="20" inputmode="tel" placeholder="Contoh: 08123456789" />
+                        <span asp-validation-for="ProfileForm.PhoneNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="profileCurrency">Mata uang utama</label>
+                        <input class="form-control" id="profileCurrency" value="Rupiah (IDR)" disabled />
+                        <small class="form-text">Mata uang utama proyek FinTrack saat ini adalah Rupiah.</small>
+                    </div>
+                </div>
+                <div class="settings-actions profile-settings-actions">
+                    <div class="profile-change-state is-saved" id="profileChangeState" role="status" aria-live="polite">
+                        Semua perubahan profil sudah tersimpan.
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary" id="discardProfileChangesButton" disabled>Batalkan</button>
+                        <button type="submit" class="btn btn-primary" id="saveProfileChangesButton">
+                            <i class="bi bi-check2 me-1"></i>Simpan perubahan
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-card settings-section" id="preferences">
+            <div class="panel-header">
+                <div>
+                    <h3>Preferensi tampilan</h3>
+                    <p>Atur pengalaman menggunakan FinTrack.</p>
+                </div>
+            </div>
+
+            <form asp-action="UpdatePreferences" method="post" id="preferencesForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="PreferencesForm.PreferredTheme" id="preferredThemeInput" />
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Tema tampilan</strong>
+                        <small>Pilih tampilan terang atau gelap.</small>
+                    </div>
+                    <div class="theme-choice">
+                        <button type="button" class="theme-option @(Model.PreferredTheme == "light" ? "active" : "")" data-set-theme="light">
+                            <i class="bi bi-sun"></i>Terang
+                        </button>
+                        <button type="button" class="theme-option @(Model.PreferredTheme == "dark" ? "active" : "")" data-set-theme="dark">
+                            <i class="bi bi-moon-stars"></i>Gelap
+                        </button>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Format nominal</strong>
+                        <small>Pilih cara menampilkan nilai Rupiah di halaman FinTrack.</small>
+                    </div>
+                    <div class="preference-control">
+                        <select class="form-select form-select-sm setting-select" asp-for="PreferencesForm.CurrencyFormat" id="numberFormatSelect" aria-label="Format nominal">
+                            <option value="space">Rp 1.000.000</option>
+                            <option value="compact">Rp1.000.000</option>
+                            <option value="suffix">1.000.000 IDR</option>
+                        </select>
+                        <small class="preference-preview">Contoh: <strong id="numberFormatPreview">Rp 1.000.000</strong></small>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Kurangi animasi</strong>
+                        <small>Kurangi transisi dan gerakan antarmuka.</small>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" asp-for="PreferencesForm.ReduceMotion" type="checkbox" id="reduceMotionToggle" aria-label="Kurangi animasi" />
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2 me-1"></i>Simpan preferensi
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-card settings-section" id="categories">
+            <div class="panel-header">
+                <div>
+                    <h3>Kategori transaksi</h3>
+                    <p>Kelompokkan transaksi dan anggaran sesuai kebutuhan. Pengelolaan kategori tersedia di menu Transaksi.</p>
+                </div>
+                <a class="btn btn-outline-primary btn-sm" asp-controller="Transactions" asp-action="Index">
+                    <i class="bi bi-tags me-1"></i>Kelola kategori
+                </a>
+            </div>
+
+            <div class="category-settings-list">
+                <div class="category-settings-group">
+                    <div class="category-settings-heading">
+                        <strong>Pemasukan</strong>
+                        <span>@incomeCategories.Count kategori</span>
+                    </div>
+                    @if (incomeCategories.Count == 0)
+                    {
+                        <p class="category-empty">Belum ada kategori pemasukan.</p>
+                    }
+                    else
+                    {
+                        @foreach (var category in incomeCategories)
+                        {
+                            <div class="category-settings-item">
+                                <span class="transaction-symbol salary"><i class="bi @category.Icon"></i></span>
+                                <strong>@category.Name</strong>
+                                <span class="badge-soft @(category.IsDefault ? "neutral" : "success")">@(category.IsDefault ? "Bawaan" : "Khusus")</span>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="category-settings-group">
+                    <div class="category-settings-heading">
+                        <strong>Pengeluaran</strong>
+                        <span>@expenseCategories.Count kategori</span>
+                    </div>
+                    @if (expenseCategories.Count == 0)
+                    {
+                        <p class="category-empty">Belum ada kategori pengeluaran.</p>
+                    }
+                    else
+                    {
+                        @foreach (var category in expenseCategories)
+                        {
+                            <div class="category-settings-item">
+                                <span class="transaction-symbol food"><i class="bi @category.Icon"></i></span>
+                                <strong>@category.Name</strong>
+                                <span class="badge-soft @(category.IsDefault ? "neutral" : "success")">@(category.IsDefault ? "Bawaan" : "Khusus")</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <p class="settings-note mb-0">
+                <i class="bi bi-info-circle me-1"></i>Kategori bawaan dilindungi agar tidak terhapus. Kategori khusus dapat ditambah, diubah, atau dihapus dari menu Transaksi selama belum dipakai.
+            </p>
+        </section>
+
+        <section class="panel-card settings-section" id="security">
+            <div class="panel-header">
+                <div>
+                    <h3>Keamanan akun</h3>
+                    <p>Kelola perlindungan akun dan sesi login.</p>
+                </div>
+                <span class="badge-soft @(Model.EmailConfirmed ? "success" : "neutral")">
+                    @(Model.EmailConfirmed ? "Email terverifikasi" : "Belum terverifikasi")
+                </span>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Verifikasi email</strong>
+                    <small>@(Model.EmailConfirmed ? "Alamat email akun ini telah terverifikasi." : "Alamat email belum diverifikasi oleh server.")</small>
+                </div>
+                <span class="badge-soft @(Model.EmailConfirmed ? "success" : "neutral")">
+                    @(Model.EmailConfirmed ? "Terverifikasi" : "Belum terhubung")
+                </span>
+            </div>
+
+            <form asp-action="ChangePassword" method="post" class="settings-form-divider">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <strong class="d-block" style="font-size: 11px;">Ubah kata sandi</strong>
+                    <small class="text-muted" style="font-size: 10px;">Gunakan minimal 8 karakter dengan kombinasi huruf besar, huruf kecil, dan angka.</small>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="PasswordForm.CurrentPassword">Kata sandi saat ini</label>
+                        <input class="form-control" asp-for="PasswordForm.CurrentPassword" autocomplete="current-password" required />
+                        <span asp-validation-for="PasswordForm.CurrentPassword" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="PasswordForm.NewPassword">Kata sandi baru</label>
+                        <input class="form-control" asp-for="PasswordForm.NewPassword" autocomplete="new-password" required />
+                        <span asp-validation-for="PasswordForm.NewPassword" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="PasswordForm.ConfirmPassword">Konfirmasi kata sandi</label>
+                        <input class="form-control" asp-for="PasswordForm.ConfirmPassword" autocomplete="new-password" required />
+                        <span asp-validation-for="PasswordForm.ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="settings-actions">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-shield-check me-1"></i>Ubah kata sandi
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-card settings-section" id="notifications">
+            <div class="panel-header">
+                <div>
+                    <h3>Preferensi notifikasi</h3>
+                    <p>Pilih informasi yang ingin kamu terima.</p>
+                </div>
+            </div>
+
+            <form asp-action="UpdateNotifications" method="post">
+                @Html.AntiForgeryToken()
+                <div class="setting-row">
+                    <div>
+                        <strong>Pengingat tagihan</strong>
+                        <small>Ingatkan sebelum tanggal jatuh tempo.</small>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" asp-for="NotificationsForm.NotifyBills" type="checkbox" aria-label="Pengingat tagihan" />
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Peringatan anggaran</strong>
+                        <small>Beritahu ketika anggaran hampir habis.</small>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" asp-for="NotificationsForm.NotifyBudgets" type="checkbox" aria-label="Peringatan anggaran" />
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Ringkasan bulanan</strong>
+                        <small>Aktifkan preferensi ringkasan keuangan bulanan.</small>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" asp-for="NotificationsForm.MonthlySummary" type="checkbox" aria-label="Ringkasan bulanan" />
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2 me-1"></i>Simpan notifikasi
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const navLinks = Array.from(document.querySelectorAll('.settings-nav-link'));
+            const sections = navLinks
+                .map(link => {
+                    const targetId = link.getAttribute('href')?.replace('#', '');
+                    return targetId ? document.getElementById(targetId) : null;
+                })
+                .filter(Boolean);
+
+            if (navLinks.length && sections.length) {
+                const setActiveLink = (id) => {
+                    navLinks.forEach(link => {
+                        const isMatch = link.getAttribute('href') === `#${id}`;
+                        link.classList.toggle('active', isMatch);
+                        if (isMatch) link.setAttribute('aria-current', 'true');
+                        else link.removeAttribute('aria-current');
+                    });
+                };
+
+                let manualLockUntil = 0;
+
+                navLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        const id = link.getAttribute('href')?.replace('#', '');
+                        if (!id) return;
+                        manualLockUntil = Date.now() + 600;
+                        setActiveLink(id);
+                    });
+                });
+
+                const updateActiveOnScroll = () => {
+                    if (Date.now() < manualLockUntil) return;
+
+                    const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+                    if (nearBottom) {
+                        setActiveLink(sections[sections.length - 1].id);
+                        return;
+                    }
+
+                    const offset = 130;
+                    let currentId = sections[0].id;
+                    for (const section of sections) {
+                        if (section.getBoundingClientRect().top <= offset) {
+                            currentId = section.id;
+                        }
+                    }
+                    setActiveLink(currentId);
+                };
+
+                if (window.location.hash) {
+                    const initialId = window.location.hash.replace('#', '');
+                    if (sections.some(s => s.id === initialId)) {
+                        setActiveLink(initialId);
+                    }
+                } else {
+                    updateActiveOnScroll();
+                }
+
+                window.addEventListener('scroll', updateActiveOnScroll, { passive: true });
+            }
+
+            // Profile avatar picker & dirty state
+            const photoInput = document.getElementById('profilePhotoInput');
+            const photoButton = document.getElementById('profilePhotoButton');
+            const photoChoose = document.getElementById('profilePhotoChoose');
+            const photoStatus = document.getElementById('profilePhotoStatus');
+            const avatarBox = document.getElementById('profileLargeAvatar');
+            const nameInput = document.getElementById('profileName');
+            const phoneInput = document.getElementById('profilePhone');
+            const changeState = document.getElementById('profileChangeState');
+            const discardButton = document.getElementById('discardProfileChangesButton');
+            const initialName = nameInput?.value ?? '';
+            const initialPhone = phoneInput?.value ?? '';
+            const initialAvatarHtml = avatarBox?.innerHTML ?? '';
+            const initialAvatarHasPhoto = avatarBox?.classList.contains('has-profile-photo') ?? false;
+            const initialPhotoStatus = photoStatus?.textContent ?? '';
+
+            const triggerPhotoPicker = () => photoInput?.click();
+            photoButton?.addEventListener('click', triggerPhotoPicker);
+            photoChoose?.addEventListener('click', triggerPhotoPicker);
+
+            const updateProfileDirty = () => {
+                if (!changeState || !discardButton) return;
+                const hasFile = Boolean(photoInput?.files?.length);
+                const dirty = (nameInput?.value ?? '') !== initialName || (phoneInput?.value ?? '') !== initialPhone || hasFile;
+                discardButton.disabled = !dirty;
+                changeState.classList.toggle('is-dirty', dirty);
+                changeState.classList.toggle('is-saved', !dirty);
+                changeState.textContent = dirty
+                    ? 'Ada perubahan profil yang belum disimpan.'
+                    : 'Semua perubahan profil sudah tersimpan.';
+            };
+
+            nameInput?.addEventListener('input', updateProfileDirty);
+            phoneInput?.addEventListener('input', updateProfileDirty);
+
+            photoInput?.addEventListener('change', () => {
+                const file = photoInput.files?.[0];
+                if (!file || !avatarBox) {
+                    updateProfileDirty();
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    avatarBox.classList.add('has-profile-photo');
+                    const existingImg = avatarBox.querySelector('img');
+                    const initialsSpan = avatarBox.querySelector('#profileAvatarInitials');
+                    if (initialsSpan) initialsSpan.remove();
+                    if (existingImg) {
+                        existingImg.src = String(reader.result);
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = String(reader.result);
+                        img.alt = 'Pratinjau foto profil';
+                        avatarBox.prepend(img);
+                    }
+                    if (photoStatus) photoStatus.textContent = `Foto dipilih: ${file.name}. Klik "Simpan perubahan" untuk mengunggah.`;
+                    updateProfileDirty();
+                };
+                reader.readAsDataURL(file);
+            });
+
+            discardButton?.addEventListener('click', () => {
+                if (nameInput) nameInput.value = initialName;
+                if (phoneInput) phoneInput.value = initialPhone;
+                if (photoInput) photoInput.value = '';
+                if (avatarBox) {
+                    avatarBox.innerHTML = initialAvatarHtml;
+                    avatarBox.classList.toggle('has-profile-photo', initialAvatarHasPhoto);
+                    document.getElementById('profilePhotoButton')?.addEventListener('click', triggerPhotoPicker);
+                }
+                if (photoStatus) photoStatus.textContent = initialPhotoStatus;
+                updateProfileDirty();
+            });
+
+            // Theme choice buttons + live preview
+            const themeInput = document.getElementById('preferredThemeInput');
+            const themeButtons = Array.from(document.querySelectorAll('.theme-option[data-set-theme]'));
+            themeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const selected = btn.dataset.setTheme === 'dark' ? 'dark' : 'light';
+                    if (themeInput) themeInput.value = selected;
+                    document.body.setAttribute('data-theme', selected);
+                    themeButtons.forEach(item => item.classList.toggle('active', item === btn));
+                });
+            });
+
+            // Currency format live preview
+            const formatSelect = document.getElementById('numberFormatSelect');
+            const formatPreview = document.getElementById('numberFormatPreview');
+            const updateFormatPreview = () => {
+                if (!formatSelect || !formatPreview) return;
+                const val = formatSelect.value;
+                formatPreview.textContent = val === 'compact'
+                    ? 'Rp1.000.000'
+                    : val === 'suffix'
+                        ? '1.000.000 IDR'
+                        : 'Rp 1.000.000';
+            };
+            formatSelect?.addEventListener('change', updateFormatPreview);
+            updateFormatPreview();
+        })();
+    </script>
+}

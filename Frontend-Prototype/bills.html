@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FinTrack — aplikasi pengelolaan keuangan pribadi.">
+  <title>Tagihan & Pengingat | FinTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/fintrack.css" rel="stylesheet">
+  
+</head>
+<body data-theme="light">
+<div class="app-shell">
+  <aside class="sidebar d-none d-lg-flex">
+<div class="brand-lockup">
+  <div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+  <div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div>
+</div>
+<div class="workspace-switcher">
+  <div class="workspace-avatar">AR</div>
+  <div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div>
+  <i class="bi bi-chevron-down ms-auto"></i>
+</div>
+<div class="nav-section-label">MENU UTAMA</div>
+<a class="nav-link" href="index.html"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+<a class="nav-link" href="transactions.html"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
+<a class="nav-link" href="wallets.html"><i class="bi bi-wallet2"></i><span>Rekening & Dompet</span></a>
+<a class="nav-link" href="budgets.html"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
+<a class="nav-link" href="goals.html"><i class="bi bi-bullseye"></i><span>Target Tabungan</span></a>
+<a class="nav-link active" href="bills.html"><i class="bi bi-calendar2-check"></i><span>Tagihan & Pengingat</span></a>
+<a class="nav-link" href="reports.html"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
+<a class="nav-link " href="settings.html"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
+<div class="sidebar-bottom">
+ <div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><a href="reports.html">Lihat ringkasan <i class="bi bi-arrow-right"></i></a></div>
+ <a class="nav-link" href="settings.html"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
+ <div class="sidebar-user"><div class="user-avatar">AR</div><div class="user-copy"><strong>Aditya Rizky</strong><small>Pengguna personal</small></div><button class="icon-btn" aria-label="Menu pengguna"><i class="bi bi-three-dots"></i></button></div>
+</div></aside>
+  <div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileNav" aria-labelledby="mobileNavLabel">
+    <div class="offcanvas-header"><h5 class="offcanvas-title" id="mobileNavLabel">Navigasi FinTrack</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button></div>
+    <div class="offcanvas-body">
+<div class="brand-lockup">
+  <div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+  <div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div>
+</div>
+<div class="workspace-switcher">
+  <div class="workspace-avatar">AR</div>
+  <div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div>
+  <i class="bi bi-chevron-down ms-auto"></i>
+</div>
+<div class="nav-section-label">MENU UTAMA</div>
+<a class="nav-link" href="index.html"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+<a class="nav-link" href="transactions.html"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
+<a class="nav-link" href="wallets.html"><i class="bi bi-wallet2"></i><span>Rekening & Dompet</span></a>
+<a class="nav-link" href="budgets.html"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
+<a class="nav-link" href="goals.html"><i class="bi bi-bullseye"></i><span>Target Tabungan</span></a>
+<a class="nav-link active" href="bills.html"><i class="bi bi-calendar2-check"></i><span>Tagihan & Pengingat</span></a>
+<a class="nav-link" href="reports.html"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
+<a class="nav-link " href="settings.html"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
+<div class="sidebar-bottom">
+ <div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><a href="reports.html">Lihat ringkasan <i class="bi bi-arrow-right"></i></a></div>
+ <a class="nav-link" href="settings.html"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
+ <div class="sidebar-user"><div class="user-avatar">AR</div><div class="user-copy"><strong>Aditya Rizky</strong><small>Pengguna personal</small></div><button class="icon-btn" aria-label="Menu pengguna"><i class="bi bi-three-dots"></i></button></div>
+</div></div>
+  </div>
+  <main class="main-panel">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="icon-btn mobile-menu d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="Buka navigasi"><i class="bi bi-list"></i></button>
+        <div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>Tagihan & Pengingat</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-date d-none d-md-flex"><i class="bi bi-calendar3"></i><span id="todayLabel">Selasa, 17 November 2026</span></div>
+        <button class="icon-btn" id="themeToggle" title="Ganti tema" aria-label="Ganti tema"><i class="bi bi-moon-stars"></i></button>
+        <div class="dropdown">
+          <button class="icon-btn notification-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi"><i class="bi bi-bell"></i><span class="notification-dot"></span></button>
+          <div class="dropdown-menu dropdown-menu-end notification-menu"><div class="dropdown-heading"><strong>Notifikasi</strong><a href="bills.html">Lihat semua</a></div><div class="notification-item"><span class="notification-symbol warning"><i class="bi bi-calendar-event"></i></span><div><strong>Tagihan internet</strong><small>Jatuh tempo dalam 2 hari</small></div></div><div class="notification-item"><span class="notification-symbol success"><i class="bi bi-check2-circle"></i></span><div><strong>Transaksi tersimpan</strong><small>Pengeluaran berhasil dicatat</small></div></div></div>
+        </div>
+        <div class="topbar-profile"><div class="user-avatar">AR</div><div class="topbar-profile-copy d-none d-md-block"><strong>Aditya Rizky</strong><small>Personal</small></div><i class="bi bi-chevron-down small text-muted"></i></div>
+      </div>
+    </header>
+    <section class="page-content">
+      <div class="page-heading">
+        <div><div class="eyebrow">PERSONAL FINANCE</div><h1>Tagihan & Pengingat</h1><p>Atur pembayaran rutin dan pantau tanggal jatuh tempo agar tidak terlewat.</p></div>
+        <div class="page-heading-actions"><button class="btn btn-primary" type="button" data-open-bill-modal><i class="bi bi-plus-lg me-1"></i>Tambah tagihan</button></div>
+      </div>
+
+      <div class="row g-3 mb-4 bill-metrics">
+        <div class="col-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span class="metric-icon blue"><i class="bi bi-receipt"></i></span><span class="metric-change neutral">Bulan ini</span></div><span class="metric-label">Total tagihan</span><strong class="metric-value" id="billTotalAmount">Rp 0</strong><span class="metric-foot" id="billTotalCount">0 tagihan terjadwal</span></div></div>
+        <div class="col-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span class="metric-icon rose"><i class="bi bi-hourglass-split"></i></span><span class="metric-change negative">Belum lunas</span></div><span class="metric-label">Belum dibayar</span><strong class="metric-value" id="billPendingCount">0 tagihan</strong><span class="metric-foot" id="billPendingAmount">Rp 0</span></div></div>
+        <div class="col-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span class="metric-icon mint"><i class="bi bi-check2-circle"></i></span><span class="metric-change positive">Selesai</span></div><span class="metric-label">Sudah dibayar</span><strong class="metric-value" id="billPaidCount">0 tagihan</strong><span class="metric-foot" id="billPaidAmount">Rp 0</span></div></div>
+        <div class="col-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span class="metric-icon rose"><i class="bi bi-exclamation-circle"></i></span><span class="metric-change negative">Perlu tindakan</span></div><span class="metric-label">Terlambat</span><strong class="metric-value" id="billOverdueCount">0 tagihan</strong><span class="metric-foot" id="billOverdueAmount">Rp 0</span></div></div>
+      </div>
+
+      <section class="bill-reminder-panel mb-4" id="billReminderPanel" aria-live="polite">
+        <div class="bill-reminder-heading">
+          <div class="bill-reminder-heading-icon"><i class="bi bi-bell"></i></div>
+          <div><strong>Pengingat pembayaran</strong><p>Tagihan yang sudah jatuh tempo atau mendekati tanggal pembayaran.</p></div>
+          <span class="bill-reminder-count" id="billReminderCount">Memeriksa tagihan...</span>
+        </div>
+        <div class="bill-reminder-list" id="billReminderList"></div>
+      </section>
+
+      <div class="section-heading-row bill-section-heading">
+        <div><h2>Jadwal tagihan</h2><p id="billListCount">Memuat tagihan...</p></div>
+        <div class="bill-section-actions">
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="exportBillsCsv"><i class="bi bi-download me-1"></i>Ekspor CSV</button>
+          <button class="btn btn-primary btn-sm" type="button" data-open-bill-modal><i class="bi bi-plus-lg me-1"></i>Tambah tagihan</button>
+        </div>
+      </div>
+
+      <div class="panel-card bill-panel-card">
+        <div class="filter-toolbar bill-filter-toolbar">
+          <label class="search-field" for="billSearch"><i class="bi bi-search"></i><input id="billSearch" type="search" placeholder="Cari nama tagihan, kategori, rekening..." autocomplete="off"></label>
+          <select class="form-select filter-select" id="billStatusFilter" aria-label="Filter status tagihan">
+            <option value="all">Semua status</option><option value="pending">Belum dibayar</option><option value="soon">Segera jatuh tempo</option><option value="overdue">Terlambat</option><option value="paid">Lunas</option>
+          </select>
+          <select class="form-select filter-select" id="billCategoryFilter" aria-label="Filter kategori"><option value="all">Semua kategori</option></select>
+          <input class="form-control month-input" type="month" id="billMonthFilter" aria-label="Filter bulan jatuh tempo">
+          <button class="btn btn-outline-secondary btn-filter" type="button" id="billResetFilters"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+        </div>
+        <div class="bill-list" id="billsList" aria-live="polite"></div>
+        <div class="empty-state d-none bill-empty-state" id="emptyBills">
+          <i class="bi bi-calendar2-check"></i>
+          <strong>Tidak ada tagihan ditemukan</strong>
+          <span>Ubah filter atau tambahkan tagihan baru untuk mulai mengatur jadwal pembayaran.</span>
+          <button class="btn btn-primary btn-sm mt-2" type="button" data-open-bill-modal><i class="bi bi-plus-lg me-1"></i>Tambah tagihan</button>
+        </div>
+      </div>
+      <div class="bill-footnote"><i class="bi bi-info-circle me-1"></i>Menandai tagihan sebagai lunas akan membuat transaksi pengeluaran kategori Tagihan pada rekening yang dipilih. Tagihan yang dihapus setelah lunas tidak menghapus transaksi pembayaran dari riwayat keuangan.</div>
+
+      <footer class="app-footer"><span>© 2026 FinTrack. Dibuat untuk membantu keputusan finansial yang lebih baik.</span><span><i class="bi bi-shield-check me-1"></i>Data demo · Belum terhubung ke database</span></footer>
+    </section>
+  </main>
+</div>
+<div class="modal fade" id="billModal" tabindex="-1" aria-labelledby="billModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content fin-modal">
+      <div class="modal-header">
+        <div><h5 class="modal-title" id="billModalTitle">Tambah tagihan</h5><p class="modal-subtitle" id="billModalDescription">Catat tagihan dan atur kapan kamu ingin diingatkan.</p></div>
+        <button type="button" class="btn-close" data-bill-dismiss data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <form id="billForm" novalidate>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label" for="billName">Nama tagihan <span class="text-danger">*</span></label><input class="form-control" id="billName" name="name" type="text" minlength="2" maxlength="80" required placeholder="Contoh: Internet rumah"></div>
+          <div class="row g-3">
+            <div class="col-12 col-sm-6"><label class="form-label" for="billCategory">Kategori <span class="text-danger">*</span></label><select class="form-select" id="billCategory" name="category" required><option value="">Pilih kategori</option><option>Rumah tangga</option><option>Utilitas</option><option>Internet & komunikasi</option><option>Hiburan</option><option>Pendidikan</option><option>Kesehatan</option><option>Keuangan</option><option>Lainnya</option></select></div>
+            <div class="col-12 col-sm-6"><label class="form-label" for="billAmount">Nominal (Rp) <span class="text-danger">*</span></label><input class="form-control" id="billAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" required placeholder="Contoh: 350000"></div>
+            <div class="col-12 col-sm-6"><label class="form-label" for="billDueDate">Tanggal jatuh tempo <span class="text-danger">*</span></label><input class="form-control" id="billDueDate" name="dueDate" type="date" required></div>
+            <div class="col-12 col-sm-6"><label class="form-label" for="billWallet">Rekening pembayaran <span class="text-danger">*</span></label><select class="form-select" id="billWallet" name="wallet" required><option value="">Memuat rekening...</option></select><div class="form-text" id="billWalletHint">Pilih rekening untuk mencatat pembayaran.</div></div>
+            <div class="col-12"><label class="form-label" for="billReminderDays">Ingatkan saya</label><select class="form-select" id="billReminderDays" name="reminderDays"><option value="0">Pada hari jatuh tempo</option><option value="1">1 hari sebelumnya</option><option value="3" selected>3 hari sebelumnya</option><option value="7">7 hari sebelumnya</option></select></div>
+            <div class="col-12"><div class="form-check bill-reminder-check"><input class="form-check-input" type="checkbox" id="billReminderEnabled" name="reminderEnabled" checked><label class="form-check-label" for="billReminderEnabled">Aktifkan pengingat untuk tagihan ini</label></div></div>
+            <div class="col-12"><label class="form-label" for="billNote">Catatan <span class="text-muted fw-normal">(opsional)</span></label><textarea class="form-control" id="billNote" name="note" rows="2" maxlength="180" placeholder="Tambahkan informasi pembayaran atau nomor pelanggan..."></textarea></div>
+          </div>
+          <div class="bill-form-note mt-3"><i class="bi bi-info-circle me-2"></i>Saat ditandai lunas, FinTrack otomatis mencatat pengeluaran dan memperbarui saldo rekening.</div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bill-dismiss data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="saveBillButton"><i class="bi bi-check2 me-1"></i>Simpan tagihan</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast app-toast" role="status" aria-live="polite" aria-atomic="true"><div class="d-flex"><div class="toast-body"><i class="bi bi-check-circle-fill me-2"></i><span id="toastMessage">Berhasil.</span></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0B0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="assets/js/fintrack.js"></script>
+<script src="assets/js/bills.js"></script>
+</body></html>

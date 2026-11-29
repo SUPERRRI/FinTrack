@@ -1,0 +1,87 @@
+@model DashboardViewModel
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActiveMenu"] = "Dashboard";
+    ViewData["PreferredTheme"] = Model.PreferredTheme;
+    ViewData["DisplayName"] = Model.DisplayName;
+    ViewData["AvatarUrl"] = Model.AvatarUrl;
+    ViewData["UnreadNotificationCount"] = Model.UnreadNotificationCount;
+    ViewData["DashboardNotifications"] = Model.Notifications;
+    ViewData["ThemeController"] = "Dashboard";
+    var idCulture = CultureInfo.GetCultureInfo("id-ID");
+    var progressWidth = Model.FeaturedGoal?.ProgressPercentage.ToString("0.#", CultureInfo.InvariantCulture) ?? "0";
+    string Money(decimal amount)
+    {
+        var number = amount.ToString("N0", idCulture);
+        return Model.CurrencyFormat switch { "compact" => $"Rp{number}", "suffix" => $"{number} IDR", _ => $"Rp {number}" };
+    }
+    string DateLabel(DateOnly date) => date.ToDateTime(TimeOnly.MinValue).ToString("dd MMM yyyy", idCulture);
+    var chartPayload = JsonSerializer.Serialize(new { cashflow = Model.Cashflow, categories = Model.ExpenseCategories }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+
+@section Styles {
+    <style>
+        .sidebar .nav-link.is-disabled { opacity: .56; cursor: not-allowed; }
+        .sidebar .nav-link.is-disabled:hover { background: transparent; color: #7c8297; }
+        .nav-coming-soon { margin-left: auto; font-size: 8px; color: var(--muted); background: var(--surface-soft); padding: 3px 6px; border-radius: 20px; }
+        .user-avatar.has-photo { overflow: hidden; padding: 0; }
+        .user-avatar.has-photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+        .dashboard-status { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; font-weight: 700; border-radius: 20px; padding: 5px 9px; background: var(--green-soft); color: var(--green); }
+        .dashboard-status.offline { background: var(--amber-soft); color: var(--amber); }
+        .dashboard-disabled-action { opacity: .62; cursor: not-allowed !important; }
+        .dashboard-disabled-action:hover { background: var(--surface) !important; border-color: var(--line) !important; }
+        .dashboard-empty-state { padding: 22px 12px; text-align: center; color: var(--muted); font-size: 11px; line-height: 1.6; }
+        .dashboard-empty-state strong { display: block; color: var(--ink); font-size: 12px; margin-bottom: 4px; }
+        .dashboard-empty-inline { padding: 13px 2px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+        .bill-mini .bill-copy { min-width: 0; }
+        .bill-mini .bill-copy strong, .bill-mini .bill-copy small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .dashboard-goal-empty { padding: 12px 0 0; color: var(--muted); font-size: 10px; }
+        .sidebar-user .user-copy { flex: 1; }
+        .theme-form { margin: 0; }
+        .mobile-sidebar .nav-link.is-disabled { opacity: .56; }
+        @@media (max-width: 767.98px) { .dashboard-status { display: none; } .page-content { padding-bottom: 28px; } }
+    </style>
+}
+
+            <div class="page-heading"><div><div class="eyebrow">PERSONAL FINANCE</div><h1>Dashboard</h1><p>Lihat kondisi keuanganmu secara menyeluruh.</p></div><div class="page-heading-actions"><span class="dashboard-status @(Model.DatabaseConnected ? "" : "offline")"><i class="bi bi-database-check"></i> @(Model.DatabaseConnected ? "Database terhubung" : "Database tidak tersedia")</span></div></div>
+            @if (!Model.DatabaseConnected) { <div class="alert alert-warning">FinTrack belum dapat membaca database. Periksa koneksi SQL Server, lalu muat ulang halaman.</div> }
+
+            <div class="row g-3 g-xl-4 mb-4">
+                <div class="col-12 col-xl-8"><div class="balance-card"><div class="balance-card-top"><div><span class="balance-label">TOTAL SALDO</span><span class="balance-period"><i class="bi bi-arrow-repeat"></i> Dihitung dari rekening aktif</span></div><span class="balance-more" title="Total saldo seluruh rekening"><i class="bi bi-wallet2"></i></span></div><div class="balance-amount"><span>@Money(Model.TotalBalance)</span></div><div class="balance-meta"><span><i class="bi bi-shield-check"></i> Total dari @Model.ActiveWalletCount rekening</span><span class="balance-growth"><i class="bi bi-arrow-left-right"></i> Transfer tidak dihitung sebagai pemasukan/pengeluaran</span></div><div class="balance-decoration decor-one"></div><div class="balance-decoration decor-two"></div></div></div>
+                <div class="col-12 col-xl-4"><div class="quick-action-card"><div class="section-card-title"><div><h3>Aksi cepat</h3><p>Catat pemasukan atau pengeluaran langsung.</p></div><span class="soft-icon purple"><i class="bi bi-lightning-charge"></i></span></div><div class="quick-actions"><a class="quick-action text-decoration-none" asp-controller="Transactions" asp-action="Index" asp-route-newType="Income"><span class="quick-action-icon income"><i class="bi bi-plus-lg"></i></span><span><strong>Tambah pemasukan</strong><small>Catat uang masuk</small></span><i class="bi bi-arrow-up-right ms-auto"></i></a><a class="quick-action text-decoration-none" asp-controller="Transactions" asp-action="Index" asp-route-newType="Expense"><span class="quick-action-icon expense"><i class="bi bi-dash-lg"></i></span><span><strong>Tambah pengeluaran</strong><small>Catat uang keluar</small></span><i class="bi bi-arrow-up-right ms-auto"></i></a></div></div></div>
+            </div>
+
+            <div class="row g-3 g-xl-4 mb-4">
+                <div class="col-12 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-icon mint"><i class="bi bi-arrow-down-left"></i></span><span class="metric-change @Model.IncomeComparison.CssClass"><i class="bi @Model.IncomeComparison.IconClass"></i> @Model.IncomeComparison.Label</span></div><span class="metric-label">Pemasukan bulan ini</span><strong class="metric-value">@Money(Model.CurrentIncome)</strong><span class="metric-foot">Berdasarkan transaksi di SQL Server</span></div></div>
+                <div class="col-12 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-icon rose"><i class="bi bi-arrow-up-right"></i></span><span class="metric-change @Model.ExpenseComparison.CssClass"><i class="bi @Model.ExpenseComparison.IconClass"></i> @Model.ExpenseComparison.Label</span></div><span class="metric-label">Pengeluaran bulan ini</span><strong class="metric-value">@Money(Model.CurrentExpense)</strong><span class="metric-foot">Berdasarkan transaksi di SQL Server</span></div></div>
+                <div class="col-12 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-icon blue"><i class="bi bi-wallet2"></i></span><span class="metric-change @(Model.BudgetRemaining >= 0 ? "positive" : "negative")"><i class="bi @(Model.BudgetRemaining >= 0 ? "bi-check-circle" : "bi-exclamation-circle")"></i> @(Model.TotalBudget > 0 ? (Model.BudgetRemaining >= 0 ? "Tersedia" : "Melebihi batas") : "Belum ada anggaran")</span></div><span class="metric-label">Sisa anggaran</span><strong class="metric-value">@Money(Model.BudgetRemaining)</strong><span class="metric-foot">@(Model.TotalBudget > 0 ? $"Dari total anggaran {Money(Model.TotalBudget)}" : "Belum ada anggaran bulan ini")</span></div></div>
+            </div>
+
+            <div class="row g-3 g-xl-4 mb-4">
+                <div class="col-12 col-xl-8"><div class="panel-card h-100"><div class="panel-header"><div><h3>Arus kas</h3><p>Perbandingan pemasukan dan pengeluaran</p></div><select aria-label="Periode grafik" class="form-select form-select-sm compact-select" id="cashflowPeriod"><option value="7">7 bulan terakhir</option><option value="12">12 bulan terakhir</option></select></div><div class="chart-legend"><span><i class="legend-dot income-dot"></i>Pemasukan</span><span><i class="legend-dot expense-dot"></i>Pengeluaran</span></div><div class="cash-chart"><div class="chart-y-labels" id="cashflowYAxisLabels"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></div><div class="chart-plot"><div class="chart-grid"><i></i><i></i><i></i><i></i><i></i></div><svg aria-label="Grafik arus kas" id="cashflowSvg" role="img" viewBox="0 0 720 230" preserveAspectRatio="none"></svg><div class="chart-x-labels" id="cashflowMonthLabels"></div></div></div>@if (Model.Cashflow.All(point => point.Income == 0 && point.Expense == 0)) { <div class="dashboard-empty-inline">Grafik akan terisi setelah transaksi pertama dicatat.</div> }</div></div>
+                <div class="col-12 col-xl-4"><div class="panel-card h-100"><div class="panel-header"><div><h3>Pengeluaran</h3><p>Berdasarkan kategori bulan ini</p></div></div><div class="donut-wrap"><div class="donut-chart" id="expenseDonut"><div class="donut-center"><strong>@Money(Model.ExpenseCategories.Sum(category => category.Amount))</strong><small>Total keluar</small></div></div></div><div class="category-legend" id="dashboardCategoryLegend">@if (Model.ExpenseCategories.Count == 0) { <div class="dashboard-empty-inline">Belum ada pengeluaran pada bulan ini.</div> } else { @foreach (var category in Model.ExpenseCategories) { <div><span><i class="legend-dot" style="background:@category.Color"></i>@category.Name</span><strong>@category.Percentage.ToString("0.#", idCulture)%</strong></div> } }</div></div></div>
+            </div>
+
+            <div class="row g-3 g-xl-4">
+                <div class="col-12 col-xl-8"><div class="panel-card h-100"><div class="panel-header"><div><h3>Transaksi terbaru</h3><p>Aktivitas keuangan terakhir dari database</p></div></div><div class="table-responsive"><table class="table fin-table align-middle mb-0"><thead><tr><th>TRANSAKSI</th><th>KATEGORI</th><th>TANGGAL</th><th>REKENING</th><th class="text-end">NOMINAL</th></tr></thead><tbody>
+                    @if (Model.RecentTransactions.Count == 0) { <tr><td colspan="5"><div class="dashboard-empty-state"><strong>Belum ada transaksi</strong>Catatan transaksi akan tampil di sini setelah menu Transaksi dihubungkan ke database.</div></td></tr> }
+                    else { @foreach (var transaction in Model.RecentTransactions) { <tr><td><div class="transaction-primary"><span class="transaction-symbol @transaction.IconTheme"><i class="bi @transaction.IconClass"></i></span><div><strong>@transaction.Name</strong><small>@transaction.Note</small></div></div></td><td><span class="category-pill">@transaction.CategoryName</span></td><td>@DateLabel(transaction.TransactionDate)</td><td>@transaction.WalletName</td><td class="text-end @(transaction.IsIncome ? "amount-positive" : "amount-negative")">@(transaction.IsIncome ? "+ " : "− ")@Money(transaction.Amount)</td></tr> } }
+                </tbody></table></div></div></div>
+                <div class="col-12 col-xl-4"><div class="panel-card"><div class="panel-header"><div><h3>Tagihan mendatang</h3><p>Tagihan yang masih menunggu pembayaran</p></div></div><div class="bill-mini-list">
+                    @if (Model.UpcomingBills.Count == 0) { <div class="dashboard-empty-inline">Tidak ada tagihan yang menunggu pembayaran.</div> }
+                    else { @foreach (var bill in Model.UpcomingBills) { <div class="bill-mini"><div class="bill-date"><strong>@bill.DueDate.Day</strong><small>@bill.DueDate.ToDateTime(TimeOnly.MinValue).ToString("MMM", idCulture).ToUpperInvariant()</small></div><div class="bill-copy"><strong>@bill.Name</strong><small class="@(bill.IsOverdue ? "text-danger" : "")">@bill.DueLabel</small></div><strong>@Money(bill.Amount)</strong></div> } }
+                </div></div>
+                <div class="panel-card savings-highlight mt-3" id="dashboardSavingsGoal"><div class="savings-head"><span class="soft-icon gold"><i class="bi bi-piggy-bank"></i></span><span class="badge-soft @(Model.FeaturedGoal?.IsCompleted == true ? "success" : "neutral")">@(Model.FeaturedGoal is null ? "Belum ada target" : Model.FeaturedGoal.IsCompleted ? "Tercapai" : "Berjalan")</span></div>
+                    @if (Model.FeaturedGoal is null) { <h3>Belum ada target tabungan</h3><p class="dashboard-goal-empty">Target tabungan akan muncul setelah fitur ini diintegrasikan ke database.</p> }
+                    else { <h3>@Model.FeaturedGoal.Name</h3><p>Target @Money(Model.FeaturedGoal.TargetAmount)@(Model.FeaturedGoal.TargetDate is not null ? $" · {DateLabel(Model.FeaturedGoal.TargetDate.Value)}" : string.Empty)</p><div class="d-flex justify-content-between small mb-2"><strong>@Money(Model.FeaturedGoal.SavedAmount)</strong><span>@Model.FeaturedGoal.ProgressPercentage.ToString("0.#", idCulture)%</span></div><div class="progress fin-progress"><div class="progress-bar" role="progressbar" style="width:@progressWidth%" aria-valuenow="@Model.FeaturedGoal.ProgressPercentage" aria-valuemin="0" aria-valuemax="100"></div></div> }
+                </div></div>
+            </div>
+            <footer class="app-footer"><span>© @DateTime.Today.Year FinTrack. Personal Finance Management.</span><span><i class="bi bi-database-check me-1"></i>Ringkasan dibaca langsung dari SQL Server</span></footer>
+        
+
+@section Scripts {
+    <script id="dashboardChartData" type="application/json">@Html.Raw(chartPayload)</script>
+    <script src="~/js/fintrack-dashboard.js" asp-append-version="true"></script>
+}

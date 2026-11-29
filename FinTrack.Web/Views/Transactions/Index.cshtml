@@ -1,0 +1,391 @@
+@model TransactionsIndexViewModel
+@using System.Globalization
+@using FinTrack.Web.Models
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Transaksi";
+    ViewData["ActiveMenu"] = "Transactions";
+    ViewData["PreferredTheme"] = Model.PreferredTheme;
+    ViewData["DisplayName"] = Model.DisplayName;
+    ViewData["AvatarUrl"] = Model.AvatarUrl;
+    ViewData["UnreadNotificationCount"] = Model.UnreadNotificationCount;
+    ViewData["ThemeController"] = "Transactions";
+
+    var idCulture = CultureInfo.GetCultureInfo("id-ID");
+    string Money(decimal amount)
+    {
+        var number = amount.ToString("N0", idCulture);
+        return Model.CurrencyFormat switch { "compact" => $"Rp{number}", "suffix" => $"{number} IDR", _ => $"Rp {number}" };
+    }
+    string DateLabel(DateOnly date) => date.ToDateTime(TimeOnly.MinValue).ToString("dd MMM yyyy", idCulture);
+    string CategoryTypeLabel(CategoryType type) => type switch { CategoryType.Income => "Pemasukan", CategoryType.Expense => "Pengeluaran", _ => "Tagihan" };
+}
+
+@section Styles {
+<style>
+
+        .theme-form { margin: 0; }
+        .tx-summary-card { height: 100%; }
+        .tx-filter-panel { padding: 18px; }
+        .tx-filter-panel .form-label { font-size: 10px; font-weight: 700; color: var(--muted); }
+        .tx-filter-panel .form-control, .tx-filter-panel .form-select { min-height: 39px; font-size: 11px; }
+        .tx-type-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 30px; padding: 5px 9px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+        .tx-type-pill.income { background: var(--green-soft); color: var(--green); }
+        .tx-type-pill.expense { background: var(--red-soft); color: var(--red); }
+        .tx-category-mark { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 10px; background: var(--surface-soft); color: var(--primary); flex: 0 0 32px; }
+        .tx-name-cell { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+        .tx-name-cell strong { display: block; color: var(--ink); font-size: 11px; font-weight: 700; }
+        .tx-name-cell small { display: block; color: var(--muted); font-size: 9px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tx-amount { font-weight: 800; white-space: nowrap; font-size: 11px; }
+        .tx-amount.income { color: var(--green); }
+        .tx-amount.expense { color: var(--red); }
+        .tx-action-group { display: flex; justify-content: flex-end; gap: 5px; }
+        .tx-action-btn { width: 29px; height: 29px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); }
+        .tx-action-btn:hover { color: var(--primary); border-color: var(--primary); }
+        .tx-action-btn.danger:hover { color: var(--red); border-color: var(--red); }
+        .tx-category-card { border: 1px solid var(--line); border-radius: 13px; padding: 13px; background: var(--surface); height: 100%; }
+        .tx-category-card-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .tx-category-icon { width: 34px; height: 34px; display: inline-grid; place-items: center; border-radius: 10px; color: var(--primary); background: var(--surface-soft); flex: 0 0 34px; }
+        .tx-category-name { min-width: 0; }
+        .tx-category-name strong { display: block; color: var(--ink); font-size: 11px; overflow-wrap: anywhere; }
+        .tx-category-name small { display: block; color: var(--muted); font-size: 9px; }
+        .tx-category-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; color: var(--muted); font-size: 9px; }
+        .tx-category-actions { display: flex; gap: 5px; }
+        .tx-category-actions button { border: 0; background: transparent; color: var(--muted); padding: 3px 5px; }
+        .tx-category-actions button:hover { color: var(--primary); }
+        .tx-empty { padding: 36px 15px; text-align: center; color: var(--muted); font-size: 11px; }
+        .tx-empty i { display: block; font-size: 27px; margin-bottom: 9px; color: var(--primary); }
+        .tx-empty strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 12px; }
+        .tx-toast { position: relative; margin-bottom: 14px; border-radius: 11px; font-size: 11px; }
+        .tx-modal .modal-content { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); }
+        body[data-theme="dark"] .tx-modal .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+        body[data-theme="dark"] .tx-modal .form-control, body[data-theme="dark"] .tx-modal .form-select { background: var(--surface); color: var(--ink); border-color: var(--line); }
+        body[data-theme="dark"] .tx-modal .form-label { color: var(--ink); }
+        .tx-modal .modal-header, .tx-modal .modal-footer { border-color: var(--line); }
+        .tx-modal .modal-title { font: 800 16px Manrope, sans-serif; }
+        .tx-modal .modal-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+        .tx-modal .form-label { color: var(--ink); font-size: 10px; font-weight: 700; }
+        .tx-modal .form-control, .tx-modal .form-select { background-color: var(--surface); color: var(--ink); border-color: var(--line); font-size: 11px; min-height: 40px; }
+        .tx-modal textarea.form-control { min-height: 80px; }
+        .tx-modal .btn-close { filter: var(--close-filter, none); }
+        .tx-validation { font-size: 10px; }
+        .tx-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .tx-section-heading h2 { margin: 0; color: var(--ink); font: 800 15px Manrope, sans-serif; }
+        .tx-section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+        .tx-pagination .page-link { background: var(--surface); border-color: var(--line); color: var(--ink); font-size: 10px; }
+        .tx-pagination .page-item.active .page-link { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .tx-category-filter-label { color: var(--muted); font-size: 9px; }
+        .tx-wallet-note { color: var(--muted); font-size: 10px; }
+        .tx-flash { border-radius: 11px; font-size: 11px; }
+        @@media (max-width: 767.98px) {
+            .tx-section-heading .btn-group-responsive { width: 100%; display: flex; }
+            .tx-section-heading .btn-group-responsive .btn { flex: 1; }
+            .tx-filter-panel { padding: 13px; }
+            .tx-modal .modal-dialog { margin: 10px; }
+        }
+    </style>
+}
+
+<div class="page-heading">
+                <div><div class="eyebrow">PERSONAL FINANCE</div><h1>Transaksi</h1><p>Catat dan pantau semua pemasukan serta pengeluaranmu.</p></div>
+                <div class="page-heading-actions d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary" type="button" data-open-transaction="Income" @(Model.Wallets.Count == 0 ? "disabled" : "")><i class="bi bi-plus-lg me-1"></i>Pemasukan</button>
+                    <button class="btn btn-primary" type="button" data-open-transaction="Expense" @(Model.Wallets.Count == 0 ? "disabled" : "")><i class="bi bi-dash-lg me-1"></i>Pengeluaran</button>
+                </div>
+            </div>
+
+            @if (!Model.DatabaseConnected)
+            {
+                <div class="alert alert-warning tx-flash"><i class="bi bi-exclamation-triangle me-2"></i>Database belum dapat diakses. Periksa koneksi SQL Server, lalu muat ulang halaman.</div>
+            }
+            @if (TempData["TransactionSuccess"] is string successMessage) { <div class="alert alert-success alert-dismissible fade show tx-flash" role="alert"><i class="bi bi-check-circle me-2"></i>@successMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div> }
+            @if (TempData["TransactionInfo"] is string infoMessage) { <div class="alert alert-info alert-dismissible fade show tx-flash" role="alert"><i class="bi bi-info-circle me-2"></i>@infoMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div> }
+            @if (TempData["TransactionError"] is string errorMessage) { <div class="alert alert-danger alert-dismissible fade show tx-flash" role="alert"><i class="bi bi-exclamation-circle me-2"></i>@errorMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div> }
+
+            @if (Model.Wallets.Count == 0)
+            {
+                <div class="alert alert-warning tx-flash"><i class="bi bi-wallet2 me-2"></i>Tambahkan rekening atau dompet aktif terlebih dahulu sebelum mencatat transaksi. <a asp-controller="Wallets" asp-action="Index" class="alert-link">Buka Rekening &amp; Dompet</a>.</div>
+            }
+
+            <div class="row g-3 g-xl-4 mb-4">
+                <div class="col-12 col-md-4"><div class="metric-card tx-summary-card"><div class="metric-top"><span class="metric-label">Total pemasukan sesuai filter</span><span class="metric-icon mint"><i class="bi bi-arrow-down-left"></i></span></div><strong class="metric-value">@Money(Model.FilteredIncome)</strong><span class="metric-foot">Akumulasi transaksi pemasukan</span></div></div>
+                <div class="col-12 col-md-4"><div class="metric-card tx-summary-card"><div class="metric-top"><span class="metric-label">Total pengeluaran sesuai filter</span><span class="metric-icon rose"><i class="bi bi-arrow-up-right"></i></span></div><strong class="metric-value">@Money(Model.FilteredExpense)</strong><span class="metric-foot">Akumulasi transaksi pengeluaran</span></div></div>
+                <div class="col-12 col-md-4"><div class="metric-card tx-summary-card"><div class="metric-top"><span class="metric-label">Selisih bersih sesuai filter</span><span class="metric-icon blue"><i class="bi bi-calculator"></i></span></div><strong class="metric-value">@Money(Model.NetAmount)</strong><span class="metric-foot">Pemasukan dikurangi pengeluaran</span></div></div>
+            </div>
+
+            <div class="panel-card tx-filter-panel mb-4">
+                <div class="section-card-title mb-3"><div><h3>Filter transaksi</h3><p>Temukan catatan berdasarkan kata kunci, jenis, rekening, kategori, atau tanggal.</p></div><span class="soft-icon purple"><i class="bi bi-funnel"></i></span></div>
+                <form asp-controller="Transactions" asp-action="Index" method="get" class="row g-3 align-items-end">
+                    <div class="col-12 col-md-6 col-xl-3"><label class="form-label" for="search">Pencarian</label><input class="form-control" type="search" id="search" name="search" value="@Model.Search" placeholder="Nama transaksi atau catatan" /></div>
+                    <div class="col-6 col-md-3 col-xl-2"><label class="form-label" for="type">Jenis</label><select class="form-select" id="type" name="type"><option value="">Semua jenis</option><option value="Income" selected="@(Model.TypeFilter == "Income")">Pemasukan</option><option value="Expense" selected="@(Model.TypeFilter == "Expense")">Pengeluaran</option></select></div>
+                    <div class="col-6 col-md-3 col-xl-2"><label class="form-label" for="categoryId">Kategori</label><select class="form-select" id="categoryId" name="categoryId"><option value="">Semua kategori</option>@foreach (var category in Model.TransactionCategories) { <option value="@category.Id" selected="@(Model.CategoryFilter == category.Id)">@category.Name</option> }</select></div>
+                    <div class="col-6 col-md-3 col-xl-2"><label class="form-label" for="walletId">Rekening</label><select class="form-select" id="walletId" name="walletId"><option value="">Semua rekening</option>@foreach (var wallet in Model.Wallets) { <option value="@wallet.Id" selected="@(Model.WalletFilter == wallet.Id)">@wallet.Name</option> }</select></div>
+                    <div class="col-6 col-md-3 col-xl-1"><label class="form-label" for="dateFrom">Dari</label><input class="form-control" type="date" id="dateFrom" name="dateFrom" value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))" /></div>
+                    <div class="col-6 col-md-3 col-xl-1"><label class="form-label" for="dateTo">Sampai</label><input class="form-control" type="date" id="dateTo" name="dateTo" value="@(Model.DateTo?.ToString("yyyy-MM-dd"))" /></div>
+                    <div class="col-6 col-md-3 col-xl-1"><label class="form-label" for="pageSize">Baris</label><select class="form-select" id="pageSize" name="pageSize"><option value="10" selected="@(Model.PageSize == 10)">10</option><option value="20" selected="@(Model.PageSize == 20)">20</option><option value="50" selected="@(Model.PageSize == 50)">50</option></select></div>
+                    <input type="hidden" name="page" value="1" />
+                    <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-search me-1"></i>Terapkan filter</button><a class="btn btn-light btn-sm" asp-controller="Transactions" asp-action="Index"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</a></div>
+                </form>
+            </div>
+
+            <div class="panel-card mb-4">
+                <div class="panel-header flex-wrap gap-2"><div><h3>Riwayat transaksi</h3><p>@Model.TotalCount.ToString("N0", idCulture) catatan sesuai filter</p></div><span class="badge-soft neutral">Halaman @Model.Page dari @Model.TotalPages</span></div>
+                <div class="table-responsive">
+                    <table class="table fin-table align-middle mb-0">
+                        <thead><tr><th>TRANSAKSI</th><th>JENIS</th><th>KATEGORI</th><th>TANGGAL</th><th>REKENING</th><th class="text-end">NOMINAL</th><th class="text-end">AKSI</th></tr></thead>
+                        <tbody>
+                        @if (Model.Transactions.Count == 0)
+                        {
+                            <tr><td colspan="7"><div class="tx-empty"><i class="bi bi-receipt"></i><strong>Belum ada transaksi</strong>Tambahkan pemasukan atau pengeluaran untuk mulai membangun riwayat keuanganmu.</div></td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var transaction in Model.Transactions)
+                            {
+                                var icon = string.IsNullOrWhiteSpace(transaction.CategoryIcon) ? "bi-tag" : transaction.CategoryIcon;
+                                var iconColor = System.Text.RegularExpressions.Regex.IsMatch(transaction.CategoryColor ?? string.Empty, "^#[0-9a-fA-F]{6}$") ? transaction.CategoryColor : "#64748B";
+                                <tr>
+                                    <td><div class="tx-name-cell"><span class="tx-category-mark" style="color:@iconColor"><i class="bi @icon"></i></span><div><strong>@transaction.Name</strong><small>@(string.IsNullOrWhiteSpace(transaction.Note) ? "Tanpa catatan" : transaction.Note)</small></div></div></td>
+                                    <td><span class="tx-type-pill @(transaction.Type == TransactionType.Income ? "income" : "expense")"><i class="bi @(transaction.Type == TransactionType.Income ? "bi-arrow-down-left" : "bi-arrow-up-right")"></i>@(transaction.Type == TransactionType.Income ? "Pemasukan" : "Pengeluaran")</span></td>
+                                    <td><span class="category-pill">@transaction.CategoryName</span></td>
+                                    <td>@DateLabel(transaction.TransactionDate)</td>
+                                    <td>@transaction.WalletName</td>
+                                    <td class="text-end"><span class="tx-amount @(transaction.Type == TransactionType.Income ? "income" : "expense")">@(transaction.Type == TransactionType.Income ? "+ " : "− ")@Money(transaction.Amount)</span></td>
+                                    <td><div class="tx-action-group">
+                                        @if (!transaction.IsLinkedToBill)
+                                        {
+                                            <button type="button" class="tx-action-btn" title="Edit transaksi" aria-label="Edit @transaction.Name" data-edit-transaction data-id="@transaction.Id" data-name="@transaction.Name" data-note="@transaction.Note" data-type="@transaction.Type" data-amount="@transaction.Amount.ToString(CultureInfo.InvariantCulture)" data-date="@(transaction.TransactionDate.ToString("yyyy-MM-dd"))" data-wallet="@transaction.WalletName" data-wallet-id="@transaction.WalletId" data-category="@transaction.CategoryName" data-category-id="@transaction.CategoryId"><i class="bi bi-pencil"></i></button>
+                                        }
+                                        else
+                                        {
+                                            <span class="tx-action-btn" title="Pembayaran tagihan dikelola dari menu Tagihan" aria-label="Transaksi terkait tagihan"><i class="bi bi-lock"></i></span>
+                                        }
+                                        <form asp-action="Delete" method="post" class="m-0" data-confirm-transaction-delete data-name="@transaction.Name"><input type="hidden" name="id" value="@transaction.Id" /><button type="submit" class="tx-action-btn danger" title="Hapus transaksi" aria-label="Hapus @transaction.Name" @(transaction.IsLinkedToBill ? "disabled" : "")><i class="bi bi-trash3"></i></button></form>
+                                    </div></td>
+                                </tr>
+                            }
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 border-top" style="border-color:var(--line)!important">
+                        <span class="text-secondary small">Menampilkan @Math.Min((Model.Page - 1) * Model.PageSize + 1, Model.TotalCount)–@Math.Min(Model.Page * Model.PageSize, Model.TotalCount) dari @Model.TotalCount</span>
+                        <nav aria-label="Navigasi halaman transaksi"><ul class="pagination pagination-sm tx-pagination mb-0">
+                            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-type="@Model.TypeFilter" asp-route-categoryId="@Model.CategoryFilter" asp-route-walletId="@Model.WalletFilter" asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))" asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize">Sebelumnya</a></li>
+                            <li class="page-item active"><span class="page-link">@Model.Page</span></li>
+                            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-type="@Model.TypeFilter" asp-route-categoryId="@Model.CategoryFilter" asp-route-walletId="@Model.WalletFilter" asp-route-dateFrom="@(Model.DateFrom?.ToString("yyyy-MM-dd"))" asp-route-dateTo="@(Model.DateTo?.ToString("yyyy-MM-dd"))" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize">Berikutnya</a></li>
+                        </ul></nav>
+                    </div>
+                }
+            </div>
+
+            <div class="section-heading-row tx-section-heading mb-3">
+                <div><h2>Kategori transaksi</h2><p>Kelola kategori pemasukan, pengeluaran, dan kelompok tagihan.</p></div>
+                <button type="button" class="btn btn-outline-primary btn-sm" data-open-category><i class="bi bi-plus-lg me-1"></i>Tambah kategori</button>
+            </div>
+            <div class="panel-card p-3 p-xl-4 mb-4">
+                @if (Model.CategoryRows.Count == 0)
+                {
+                    <div class="tx-empty"><i class="bi bi-tags"></i><strong>Belum ada kategori</strong>Kategori akan tersedia setelah dibuat.</div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                    @foreach (var category in Model.CategoryRows)
+                    {
+                        var categoryIcon = string.IsNullOrWhiteSpace(category.Icon) ? "bi-tag" : category.Icon;
+                        var categoryColor = System.Text.RegularExpressions.Regex.IsMatch(category.Color ?? string.Empty, "^#[0-9a-fA-F]{6}$") ? category.Color : "#64748B";
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <article class="tx-category-card">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="tx-category-card-top"><span class="tx-category-icon" style="color:@categoryColor"><i class="bi @categoryIcon"></i></span><div class="tx-category-name"><strong>@category.Name</strong><small>@CategoryTypeLabel(category.Type)</small></div></div>
+                                    <div class="tx-category-actions">
+                                        <button type="button" title="Edit kategori" aria-label="Edit @category.Name" data-edit-category data-id="@category.Id" data-name="@category.Name" data-type="@category.Type" data-icon="@category.Icon" data-color="@categoryColor"><i class="bi bi-pencil"></i></button>
+                                        <form asp-action="DeleteCategory" method="post" class="m-0" data-confirm-category-delete data-name="@category.Name" data-default="@category.IsDefault.ToString().ToLowerInvariant()"><input type="hidden" name="id" value="@category.Id" /><button type="submit" title="Hapus kategori" aria-label="Hapus @category.Name" @(category.IsDefault || category.IsInUse ? "disabled" : "")><i class="bi bi-trash3"></i></button></form>
+                                    </div>
+                                </div>
+                                <div class="tx-category-meta"><span>@category.TransactionCount transaksi · @category.BudgetCount anggaran</span>@if (category.IsDefault) { <span class="badge-soft neutral">Bawaan</span> } else if (category.IsInUse) { <span class="badge-soft warning">Digunakan</span> } else { <span class="badge-soft success">Siap dihapus</span> }</div>
+                            </article>
+                        </div>
+                    }
+                    </div>
+                }
+            </div>
+            <footer class="app-footer"><span>© @DateTime.Today.Year FinTrack. Personal Finance Management.</span><span><i class="bi bi-database-check me-1"></i>Transaksi dan kategori tersimpan di SQL Server</span></footer>
+        <div class="modal fade tx-modal" id="transactionModal" tabindex="-1" aria-labelledby="transactionModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header"><div><h5 class="modal-title" id="transactionModalTitle">Tambah transaksi</h5><p class="modal-subtitle" id="transactionModalSubtitle">Catat pemasukan atau pengeluaran ke rekeningmu.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <form asp-action="Save" method="post" id="transactionForm">
+            <div class="modal-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger tx-validation"></div>
+                <input asp-for="TransactionForm.Id" type="hidden" />
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6"><label asp-for="TransactionForm.Type" class="form-label">Jenis transaksi</label><select asp-for="TransactionForm.Type" class="form-select" id="TransactionForm_Type"><option value="Income">Pemasukan</option><option value="Expense">Pengeluaran</option></select><span asp-validation-for="TransactionForm.Type" class="text-danger tx-validation"></span></div>
+                    <div class="col-12 col-sm-6"><label asp-for="TransactionForm.TransactionDate" class="form-label">Tanggal transaksi</label><input asp-for="TransactionForm.TransactionDate" class="form-control" type="date" /><span asp-validation-for="TransactionForm.TransactionDate" class="text-danger tx-validation"></span></div>
+                    <div class="col-12"><label asp-for="TransactionForm.Name" class="form-label">Nama transaksi</label><input asp-for="TransactionForm.Name" class="form-control" maxlength="160" placeholder="Contoh: Gaji bulanan atau makan siang" /><span asp-validation-for="TransactionForm.Name" class="text-danger tx-validation"></span></div>
+                    <div class="col-12 col-sm-6"><label asp-for="TransactionForm.Amount" class="form-label">Nominal (Rp)</label><input asp-for="TransactionForm.Amount" class="form-control" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 100000" /><span asp-validation-for="TransactionForm.Amount" class="text-danger tx-validation"></span></div>
+                    <div class="col-12 col-sm-6"><label asp-for="TransactionForm.WalletId" class="form-label">Rekening / dompet</label><select asp-for="TransactionForm.WalletId" class="form-select"><option value="">Pilih rekening</option>@foreach (var wallet in Model.Wallets) { <option value="@wallet.Id">@wallet.Name</option> }</select><span asp-validation-for="TransactionForm.WalletId" class="text-danger tx-validation"></span></div>
+                    <div class="col-12"><label asp-for="TransactionForm.CategoryId" class="form-label">Kategori</label><select asp-for="TransactionForm.CategoryId" class="form-select" id="TransactionForm_CategoryId"><option value="">Pilih kategori</option>@foreach (var category in Model.TransactionCategories) { <option value="@category.Id" data-category-type="@category.Type">@category.Name · @CategoryTypeLabel(category.Type)</option> }</select><span asp-validation-for="TransactionForm.CategoryId" class="text-danger tx-validation"></span></div>
+                    <div class="col-12"><label asp-for="TransactionForm.Note" class="form-label">Catatan <span class="text-secondary fw-normal">(opsional)</span></label><textarea asp-for="TransactionForm.Note" class="form-control" rows="2" maxlength="500" placeholder="Tambahkan keterangan jika diperlukan"></textarea><span asp-validation-for="TransactionForm.Note" class="text-danger tx-validation"></span></div>
+                </div>
+                <div class="tx-wallet-note mt-3"><i class="bi bi-info-circle me-1"></i>Nominal disimpan sebagai angka Rupiah. Saldo rekening dan ringkasan Dashboard akan dihitung ulang dari transaksi.</div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" @(Model.Wallets.Count == 0 || Model.TransactionCategories.Count == 0 ? "disabled" : "") id="saveTransactionButton">Simpan transaksi</button></div>
+        </form>
+    </div></div>
+</div>
+
+<div class="modal fade tx-modal" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header"><div><h5 class="modal-title" id="categoryModalTitle">Tambah kategori</h5><p class="modal-subtitle">Buat kategori agar pencatatan lebih teratur.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <form asp-action="SaveCategory" method="post" id="categoryForm">
+            <div class="modal-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger tx-validation"></div>
+                <input asp-for="CategoryForm.Id" type="hidden" />
+                <div class="mb-3"><label asp-for="CategoryForm.Name" class="form-label">Nama kategori</label><input asp-for="CategoryForm.Name" class="form-control" maxlength="100" placeholder="Contoh: Makan di luar" /><span asp-validation-for="CategoryForm.Name" class="text-danger tx-validation"></span></div>
+                <div class="row g-3"><div class="col-12 col-sm-7"><label asp-for="CategoryForm.Type" class="form-label">Jenis kategori</label><select asp-for="CategoryForm.Type" class="form-select"><option value="Income">Pemasukan</option><option value="Expense">Pengeluaran</option><option value="Bill">Tagihan</option></select><span asp-validation-for="CategoryForm.Type" class="text-danger tx-validation"></span></div><div class="col-12 col-sm-5"><label asp-for="CategoryForm.Color" class="form-label">Warna</label><input asp-for="CategoryForm.Color" class="form-control form-control-color w-100" type="color" value="@(Model.CategoryForm.Color ?? "#4F46E5")" /><span asp-validation-for="CategoryForm.Color" class="text-danger tx-validation"></span></div></div>
+                <div class="mt-3"><label asp-for="CategoryForm.Icon" class="form-label">Ikon Bootstrap <span class="text-secondary fw-normal">(opsional)</span></label><input asp-for="CategoryForm.Icon" class="form-control" maxlength="40" placeholder="Contoh: bi-cart atau bi-egg-fried" /><span asp-validation-for="CategoryForm.Icon" class="text-danger tx-validation"></span><div class="tx-wallet-note mt-1">Gunakan nama ikon dengan awalan <code>bi-</code>, misalnya <code>bi-book</code>.</div></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="saveCategoryButton">Simpan kategori</button></div>
+        </form>
+    </div></div>
+</div>
+
+@section Scripts {
+<script>
+
+(() => {
+    'use strict';
+    const transactionModalElement = document.getElementById('transactionModal');
+    const categoryModalElement = document.getElementById('categoryModal');
+    const transactionModal = transactionModalElement ? bootstrap.Modal.getOrCreateInstance(transactionModalElement) : null;
+    const categoryModal = categoryModalElement ? bootstrap.Modal.getOrCreateInstance(categoryModalElement) : null;
+    const transactionForm = document.getElementById('transactionForm');
+    const categoryForm = document.getElementById('categoryForm');
+    const typeSelect = document.getElementById('TransactionForm_Type');
+    const categorySelect = document.getElementById('TransactionForm_CategoryId');
+
+    function filterTransactionCategories(preferredId) {
+        if (!typeSelect || !categorySelect) return;
+        const selectedType = typeSelect.value;
+        let hasPreferred = false;
+        Array.from(categorySelect.options).forEach(option => {
+            if (!option.value) return;
+            const visible = option.dataset.categoryType === selectedType;
+            option.hidden = !visible;
+            option.disabled = !visible;
+            if (visible && option.value === String(preferredId || categorySelect.value)) hasPreferred = true;
+        });
+        if (!hasPreferred) {
+            const firstVisible = Array.from(categorySelect.options).find(option => option.value && !option.disabled);
+            categorySelect.value = firstVisible ? firstVisible.value : '';
+        } else if (preferredId) {
+            categorySelect.value = String(preferredId);
+        }
+    }
+
+    typeSelect?.addEventListener('change', () => filterTransactionCategories());
+
+    document.querySelectorAll('[data-open-transaction]').forEach(button => {
+        button.addEventListener('click', () => {
+            transactionForm.reset();
+            document.getElementById('TransactionForm_Id').value = '';
+            typeSelect.value = button.dataset.openTransaction === 'Income' ? 'Income' : 'Expense';
+            document.getElementById('transactionModalTitle').textContent = typeSelect.value === 'Income' ? 'Tambah pemasukan' : 'Tambah pengeluaran';
+            document.getElementById('transactionModalSubtitle').textContent = 'Isi detail transaksi dan pilih rekening yang digunakan.';
+            document.getElementById('saveTransactionButton').textContent = 'Simpan transaksi';
+            const dateInput = document.getElementById('TransactionForm_TransactionDate');
+            if (dateInput) {
+                const now = new Date();
+                const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+                dateInput.value = local.toISOString().slice(0, 10);
+            }
+            filterTransactionCategories();
+            transactionModal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-edit-transaction]').forEach(button => {
+        button.addEventListener('click', () => {
+            transactionForm.reset();
+            document.getElementById('TransactionForm_Id').value = button.dataset.id || '';
+            document.getElementById('TransactionForm_Name').value = button.dataset.name || '';
+            document.getElementById('TransactionForm_Note').value = button.dataset.note || '';
+            typeSelect.value = button.dataset.type || 'Expense';
+            document.getElementById('TransactionForm_Amount').value = button.dataset.amount || '';
+            document.getElementById('TransactionForm_TransactionDate').value = button.dataset.date || '';
+            // Hidden IDs are added to each edit button below to avoid trusting visible labels.
+            document.getElementById('TransactionForm_WalletId').value = button.dataset.walletId || '';
+            filterTransactionCategories(button.dataset.categoryId || '');
+            document.getElementById('transactionModalTitle').textContent = 'Edit transaksi';
+            document.getElementById('transactionModalSubtitle').textContent = 'Perbarui detail transaksi yang dipilih.';
+            document.getElementById('saveTransactionButton').textContent = 'Simpan perubahan';
+            transactionModal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-open-category]').forEach(button => {
+        button.addEventListener('click', () => {
+            categoryForm.reset();
+            document.getElementById('CategoryForm_Id').value = '';
+            document.getElementById('CategoryForm_Type').value = 'Expense';
+            document.getElementById('CategoryForm_Color').value = '#4F46E5';
+            document.getElementById('categoryModalTitle').textContent = 'Tambah kategori';
+            document.getElementById('saveCategoryButton').textContent = 'Simpan kategori';
+            categoryModal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-edit-category]').forEach(button => {
+        button.addEventListener('click', () => {
+            categoryForm.reset();
+            document.getElementById('CategoryForm_Id').value = button.dataset.id || '';
+            document.getElementById('CategoryForm_Name').value = button.dataset.name || '';
+            document.getElementById('CategoryForm_Type').value = button.dataset.type || 'Expense';
+            document.getElementById('CategoryForm_Icon').value = button.dataset.icon || '';
+            document.getElementById('CategoryForm_Color').value = button.dataset.color || '#4F46E5';
+            document.getElementById('categoryModalTitle').textContent = 'Edit kategori';
+            document.getElementById('saveCategoryButton').textContent = 'Simpan perubahan';
+            categoryModal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-confirm-transaction-delete]').forEach(form => {
+        form.addEventListener('submit', event => {
+            const name = form.dataset.name || 'transaksi ini';
+            if (!window.confirm(`Hapus transaksi "${name}"? Saldo rekening dan ringkasan keuangan akan dihitung ulang.`)) event.preventDefault();
+        });
+    });
+
+    document.querySelectorAll('[data-confirm-category-delete]').forEach(form => {
+        form.addEventListener('submit', event => {
+            const name = form.dataset.name || 'kategori ini';
+            if (form.dataset.default === 'true') {
+                event.preventDefault();
+                window.alert('Kategori bawaan tidak dapat dihapus. Lu masih bisa mengubah nama, ikon, dan warnanya.');
+                return;
+            }
+            if (!window.confirm(`Hapus kategori "${name}"? Kategori hanya dapat dihapus jika belum dipakai transaksi, anggaran, atau transaksi berulang.`)) event.preventDefault();
+        });
+    });
+
+    const modalToOpen = '@Model.OpenModal';
+    if (modalToOpen === 'transactionModal' && transactionModal) {
+        filterTransactionCategories(document.getElementById('TransactionForm_CategoryId')?.value);
+        document.getElementById('transactionModalTitle').textContent = document.getElementById('TransactionForm_Id').value ? 'Edit transaksi' : (typeSelect.value === 'Income' ? 'Tambah pemasukan' : 'Tambah pengeluaran');
+        transactionModal.show();
+    }
+    if (modalToOpen === 'categoryModal' && categoryModal) categoryModal.show();
+})();
+
+document.querySelectorAll('.tx-flash[role="alert"]').forEach(toast => {
+    window.setTimeout(() => {
+        toast.classList.remove('show');
+        window.setTimeout(() => toast.remove(), 250);
+    }, 5000);
+});
+
+</script>
+}

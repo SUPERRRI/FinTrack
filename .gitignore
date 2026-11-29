@@ -1,0 +1,21 @@
+# .NET build files
+**/bin/
+**/obj/
+
+# IDE settings
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local application configuration and secrets
+**/appsettings*.json
+!**/appsettings.example.json
+
+# Local uploaded files
+**/wwwroot/uploads/
+
+# Local development files
+appsettings.Local.json
+
+.dotnet/

@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.vs/
+.vscode/
+*.user
+*.suo
+appsettings.Local.json
+wwwroot/uploads/
+
+appsettings.json
+appsettings.Development.json

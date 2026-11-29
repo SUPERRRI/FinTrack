@@ -1,0 +1,150 @@
+@model BillRemindersIndexViewModel
+@using System.Globalization
+@using FinTrack.Web.Models
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Tagihan & Pengingat";
+    ViewData["ActiveMenu"] = "BillReminders";
+    ViewData["PreferredTheme"] = Model.PreferredTheme;
+    ViewData["DisplayName"] = Model.DisplayName;
+    ViewData["AvatarUrl"] = Model.AvatarUrl;
+    ViewData["UnreadNotificationCount"] = Model.UnreadNotificationCount;
+    ViewData["ThemeController"] = "BillReminders";
+    var idCulture = CultureInfo.GetCultureInfo("id-ID");
+    string Rp(decimal amount) => Model.CurrencyFormat switch { "compact" => $"Rp{amount.ToString("N0", idCulture)}", "suffix" => $"{amount.ToString("N0", idCulture)} IDR", _ => $"Rp {amount.ToString("N0", idCulture)}" };
+    string Frequency(RecurrenceFrequency? f) => f switch { RecurrenceFrequency.Daily => "Harian", RecurrenceFrequency.Weekly => "Mingguan", RecurrenceFrequency.Monthly => "Bulanan", RecurrenceFrequency.Yearly => "Tahunan", _ => "" };
+}
+@section Styles {
+<style>
+.bill-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}.bill-stat{padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.bill-stat small{display:block;color:var(--muted);font-size:11px}.bill-stat strong{display:block;color:var(--ink);font:800 22px Manrope,sans-serif;margin-top:7px}.bill-card{padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface);height:100%}.bill-card h3{font:800 14px Manrope,sans-serif;color:var(--ink);margin:0}.bill-muted{font-size:11px;color:var(--muted)}.bill-archive{margin-top:24px}.bill-archive summary{cursor:pointer;font-weight:700;color:var(--ink);padding:14px 0}.bill-modal .modal-content{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px}.bill-modal .form-label{font-size:11px;font-weight:700;color:var(--muted)}
+@@media(max-width:700px){.bill-summary{grid-template-columns:1fr}.bill-stat{padding:14px}.bill-stat strong{font-size:19px}}
+</style>
+}
+<div class="page-heading d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div><div class="eyebrow">KEUANGAN PRIBADI</div><h1 class="page-title">Tagihan &amp; Pengingat</h1><p class="page-subtitle">Pantau jatuh tempo dan catat pembayaran tagihan dari satu tempat.</p></div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#billModal" id="addBill"><i class="bi bi-plus-lg me-2"></i>Tambah tagihan</button>
+</div>
+@if (TempData["BillSuccess"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["BillError"] is string error) { <div class="alert alert-warning">@error</div> }
+<div class="bill-summary">
+    <div class="bill-stat"><small>Tagihan belum lunas</small><strong>@Model.PendingCount</strong></div>
+    <div class="bill-stat"><small>Total tagihan tertunda</small><strong>@Rp(Model.PendingTotal)</strong></div>
+    <div class="bill-stat"><small>Sudah melewati jatuh tempo</small><strong>@Model.OverdueCount</strong></div>
+</div>
+<div class="d-flex align-items-center justify-content-between mb-3"><h2 class="section-title mb-0">Daftar tagihan</h2><span class="bill-muted">@Model.Bills.Count tagihan aktif</span></div>
+@if (Model.Bills.Count == 0)
+{
+    <div class="panel-card text-center py-5"><i class="bi bi-calendar2-check fs-1 text-primary"></i><h3 class="mt-3">Belum ada tagihan</h3><p class="text-muted small">Tambahkan tagihan manual atau jadwalkan tagihan berulang.</p><button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#billModal">Tambah tagihan pertama</button></div>
+}
+else
+{
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    (string Icon, string Theme) GetBillVisual(string? category, string name)
+    {
+        var key = $"{category} {name}".ToLowerInvariant();
+        if (key.Contains("listrik") || key.Contains("pln") || key.Contains("air") || key.Contains("pdam") || key.Contains("utilitas"))
+            return ("bi-lightning-charge", "finance");
+        if (key.Contains("internet") || key.Contains("wifi") || key.Contains("komunikasi") || key.Contains("pulsa"))
+            return ("bi-wifi", "education");
+        if (key.Contains("kesehatan") || key.Contains("bpjs") || key.Contains("asuransi"))
+            return ("bi-heart-pulse", "health");
+        if (key.Contains("pendidikan") || key.Contains("sekolah") || key.Contains("kuliah"))
+            return ("bi-book", "education");
+        if (key.Contains("rumah") || key.Contains("sewa") || key.Contains("cicilan"))
+            return ("bi-house-door", "finance");
+        return ("bi-receipt", "other");
+    }
+    string GetDueLabel(FinTrack.Web.ViewModels.BillReminderRowViewModel bill, DateOnly currentDay)
+    {
+        if (bill.Status == BillStatus.Paid) return "Sudah dibayar";
+        if (bill.Status == BillStatus.Cancelled) return "Dibatalkan";
+        var diff = bill.DueDate.DayNumber - currentDay.DayNumber;
+        if (diff < 0) return $"Terlambat {Math.Abs(diff)} hari";
+        if (diff == 0) return "Jatuh tempo hari ini";
+        if (diff == 1) return "Besok";
+        return $"{diff} hari lagi";
+    }
+    <div class="panel-card bill-panel-card">
+        <div class="bill-list">
+        @foreach (var bill in Model.Bills)
+        {
+            var statusText = bill.Status switch { BillStatus.Paid => "LUNAS", BillStatus.Cancelled => "DIBATALKAN", _ => bill.IsOverdue ? "TERLAMBAT" : "MENUNGGU" };
+            var statusBadge = bill.Status switch { BillStatus.Paid => "success", BillStatus.Cancelled => "neutral", _ => bill.IsOverdue ? "danger" : "warning" };
+            var visual = GetBillVisual(bill.CategoryName, bill.Name);
+            var dueLabel = GetDueLabel(bill, today);
+            <article class="bill-row @(bill.Status == BillStatus.Paid ? "is-paid" : "")">
+                <div class="bill-brand @visual.Theme"><i class="bi @visual.Icon" aria-hidden="true"></i></div>
+                <div class="bill-info">
+                    <strong>@bill.Name</strong>
+                    <small>@(bill.CategoryName ?? "Tagihan umum") · @bill.WalletName@(bill.IsRecurring ? $" · Berulang {Frequency(bill.RecurrenceFrequency)}" : "")@(bill.IsReminderEnabled && bill.Status == BillStatus.Pending ? $" · Pengingat H-{bill.ReminderDaysBefore}" : "")</small>
+                    @if (!string.IsNullOrWhiteSpace(bill.Note))
+                    {
+                        <small class="bill-row-note">@bill.Note</small>
+                    }
+                </div>
+                <div class="bill-due">
+                    <strong>@(bill.Status == BillStatus.Paid && bill.PaidAtUtc.HasValue ? bill.PaidAtUtc.Value.ToLocalTime().ToString("dd MMM yyyy", idCulture) : bill.DueDate.ToString("dd MMM yyyy", idCulture))</strong>
+                    <small>@dueLabel</small>
+                </div>
+                <div class="bill-amount">
+                    <strong>@Rp(bill.Amount)</strong>
+                    <span class="badge-soft @statusBadge">@statusText</span>
+                </div>
+                <div class="bill-actions">
+                    @if (bill.Status == BillStatus.Pending)
+                    {
+                        <form asp-action="MarkPaid" method="post" class="m-0" data-confirm-paid="@bill.Name">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@bill.Id"/><button class="btn btn-sm btn-success"><i class="bi bi-check2-circle me-1"></i>Tandai lunas</button></form>
+                        <button type="button" class="bill-icon-action" title="Edit" aria-label="Edit @bill.Name" data-edit-bill data-id="@bill.Id" data-name="@bill.Name" data-category="@bill.CategoryName" data-wallet="@bill.WalletId" data-amount="@bill.Amount.ToString(CultureInfo.InvariantCulture)" data-due="@bill.DueDate.ToString("yyyy-MM-dd")" data-reminder="@bill.ReminderDaysBefore" data-enabled="@bill.IsReminderEnabled.ToString().ToLowerInvariant()" data-recurring="@bill.IsRecurring.ToString().ToLowerInvariant()" data-frequency="@bill.RecurrenceFrequency?.ToString()" data-end="@bill.RecurrenceEndDate?.ToString("yyyy-MM-dd")" data-note="@bill.Note" data-bs-toggle="modal" data-bs-target="#billModal"><i class="bi bi-pencil"></i></button>
+                        <form asp-action="Cancel" method="post" class="m-0" data-confirm-cancel="@bill.Name">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@bill.Id"/><button class="bill-icon-action danger" title="Batalkan" aria-label="Batalkan @bill.Name"><i class="bi bi-x-lg"></i></button></form>
+                    }
+                    @if (bill.Status == BillStatus.Paid)
+                    {
+                        <form asp-action="UnmarkPaid" method="post" class="m-0" data-confirm-unpaid="@bill.Name">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@bill.Id"/><button class="btn btn-sm btn-outline-warning" title="Batalkan status lunas"><i class="bi bi-arrow-counterclockwise me-1"></i>Batalkan lunas</button></form>
+                    }
+                    <form asp-action="Archive" method="post" class="m-0" data-confirm-archive="@bill.Name">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@bill.Id"/><button class="bill-icon-action" title="Arsipkan" aria-label="Arsipkan @bill.Name"><i class="bi bi-archive"></i></button></form>
+                </div>
+            </article>
+        }
+        </div>
+    </div>
+}
+@if (Model.ArchivedBills.Count > 0)
+{
+    <details class="bill-archive"><summary><i class="bi bi-archive me-2"></i>Arsip tagihan (@Model.ArchivedBills.Count)</summary><div class="row g-3">
+    @foreach (var bill in Model.ArchivedBills)
+    { <div class="col-12 col-xl-6"><div class="bill-card"><div class="d-flex justify-content-between"><div><h3>@bill.Name</h3><div class="bill-muted">@bill.WalletName · @bill.DueDate.ToString("dd MMM yyyy", idCulture)</div></div><strong>@Rp(bill.Amount)</strong></div><form asp-action="Restore" method="post" class="mt-3">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@bill.Id"/><button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-counterclockwise me-1"></i>Pulihkan</button></form></div></div> }
+    </div></details>
+}
+<div class="alert alert-info mt-4 small mb-0"><i class="bi bi-info-circle me-2"></i>Pengingat ditampilkan di dalam FinTrack. Untuk tagihan berulang, periode berikutnya otomatis dibuat setelah tagihan saat ini ditandai lunas.</div>
+
+<div class="modal fade bill-modal" id="billModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content"><form asp-action="Save" method="post" id="billForm">@Html.AntiForgeryToken()<div class="modal-header"><h5 class="modal-title" id="billModalTitle">Tambah tagihan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" name="BillForm.Id" id="billId"/><div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Nama tagihan</label><input class="form-control" name="BillForm.Name" id="billName" maxlength="160" required placeholder="Contoh: Listrik bulanan"/></div>
+    <div class="col-md-6"><label class="form-label">Kategori (opsional)</label><input class="form-control" name="BillForm.CategoryName" id="billCategory" maxlength="100" placeholder="Contoh: Utilitas"/></div>
+    <div class="col-md-6"><label class="form-label">Rekening pembayaran</label><select class="form-select" name="BillForm.WalletId" id="billWallet" required><option value="">Pilih rekening</option>@foreach (var w in Model.Wallets) { <option value="@w.Id">@w.Name — @Rp(w.Balance)</option> }</select></div>
+    <div class="col-md-6"><label class="form-label">Nominal (Rp)</label><input class="form-control" type="number" name="BillForm.Amount" id="billAmount" min="0.01" step="0.01" required/></div>
+    <div class="col-md-6"><label class="form-label">Tanggal jatuh tempo</label><input class="form-control" type="date" name="BillForm.DueDate" id="billDue" required value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"/></div>
+    <div class="col-md-6"><label class="form-label">Pengingat sebelum jatuh tempo (hari)</label><input class="form-control" type="number" name="BillForm.ReminderDaysBefore" id="billReminder" min="0" max="30" value="3"/></div>
+    <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="BillForm.IsReminderEnabled" id="billReminderEnabled" value="true" checked/><label class="form-check-label small" for="billReminderEnabled">Aktifkan pengingat di dashboard FinTrack</label></div><input type="hidden" name="BillForm.IsReminderEnabled" value="false"/></div>
+    <div class="col-12"><hr/><div class="form-check"><input class="form-check-input" type="checkbox" name="BillForm.IsRecurring" id="billRecurring" value="true"/><input type="hidden" name="BillForm.IsRecurring" value="false"/><label class="form-check-label fw-semibold" for="billRecurring">Jadikan tagihan berulang otomatis</label></div></div>
+    <div class="col-md-6" id="frequencyWrap"><label class="form-label">Frekuensi pengulangan</label><select class="form-select" name="BillForm.RecurrenceFrequency" id="billFrequency"><option value="">Pilih frekuensi</option><option value="Monthly">Bulanan</option><option value="Weekly">Mingguan</option><option value="Yearly">Tahunan</option><option value="Daily">Harian</option></select></div>
+    <div class="col-md-6" id="endDateWrap"><label class="form-label">Akhiri pengulangan pada (opsional)</label><input class="form-control" type="date" name="BillForm.RecurrenceEndDate" id="billEndDate"/></div>
+    <div class="col-12"><label class="form-label">Catatan (opsional)</label><textarea class="form-control" name="BillForm.Note" id="billNote" maxlength="500" rows="2"></textarea></div>
+</div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary">Simpan tagihan</button></div></form></div></div></div>
+@section Scripts {
+<script>
+(() => {
+ const form=document.getElementById('billForm'), modalTitle=document.getElementById('billModalTitle');
+ const recurring=document.getElementById('billRecurring'), frequency=document.getElementById('billFrequency');
+ const toggleFrequency=()=>{frequency.disabled=!recurring.checked; document.getElementById('billEndDate').disabled=!recurring.checked;};
+ recurring.addEventListener('change',toggleFrequency); toggleFrequency();
+ document.getElementById('addBill').addEventListener('click',()=>{form.reset();document.getElementById('billId').value='';document.getElementById('billDue').value='@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")';document.getElementById('billReminder').value='3';document.getElementById('billReminderEnabled').checked=true;modalTitle.textContent='Tambah tagihan';toggleFrequency();});
+ document.querySelectorAll('[data-edit-bill]').forEach(button=>button.addEventListener('click',()=>{
+  const d=button.dataset; document.getElementById('billId').value=d.id;document.getElementById('billName').value=d.name;document.getElementById('billCategory').value=d.category||'';document.getElementById('billWallet').value=d.wallet;document.getElementById('billAmount').value=d.amount;document.getElementById('billDue').value=d.due;document.getElementById('billReminder').value=d.reminder;document.getElementById('billReminderEnabled').checked=d.enabled==='true';recurring.checked=d.recurring==='true';frequency.value=d.frequency||'';document.getElementById('billEndDate').value=d.end||'';document.getElementById('billNote').value=d.note||'';modalTitle.textContent='Edit tagihan';toggleFrequency();
+ }));
+ document.querySelectorAll('[data-confirm-paid]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(`Tandai "${f.dataset.confirmPaid}" sebagai lunas? Saldo rekening akan berkurang dan transaksi pengeluaran dibuat.`))e.preventDefault();}));
+ document.querySelectorAll('[data-confirm-unpaid]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(`Batalkan status lunas "${f.dataset.confirmUnpaid}"? Transaksi pengeluaran terkait akan dihapus dan saldo rekening dikembalikan.`))e.preventDefault();}));
+ document.querySelectorAll('[data-confirm-cancel]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(`Batalkan tagihan "${f.dataset.confirmCancel}"?`))e.preventDefault();}));
+ document.querySelectorAll('[data-confirm-archive]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(`Arsipkan tagihan "${f.dataset.confirmArchive}"?`))e.preventDefault();}));
+})();
+</script>
+}

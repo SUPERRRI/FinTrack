@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FinTrack — aplikasi pengelolaan keuangan pribadi.">
+  <title>Target Tabungan | FinTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/fintrack.css" rel="stylesheet">
+  
+</head>
+<body data-theme="light">
+<div class="app-shell">
+  <aside class="sidebar d-none d-lg-flex">
+<div class="brand-lockup">
+  <div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+  <div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div>
+</div>
+<div class="workspace-switcher">
+  <div class="workspace-avatar">AR</div>
+  <div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div>
+  <i class="bi bi-chevron-down ms-auto"></i>
+</div>
+<div class="nav-section-label">MENU UTAMA</div>
+<a class="nav-link" href="index.html"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+<a class="nav-link" href="transactions.html"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
+<a class="nav-link" href="wallets.html"><i class="bi bi-wallet2"></i><span>Rekening & Dompet</span></a>
+<a class="nav-link" href="budgets.html"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
+<a class="nav-link active" href="goals.html"><i class="bi bi-bullseye"></i><span>Target Tabungan</span></a>
+<a class="nav-link" href="bills.html"><i class="bi bi-calendar2-check"></i><span>Tagihan & Pengingat</span></a>
+<a class="nav-link" href="reports.html"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
+<a class="nav-link " href="settings.html"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
+<div class="sidebar-bottom">
+ <div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><a href="reports.html">Lihat ringkasan <i class="bi bi-arrow-right"></i></a></div>
+ <a class="nav-link" href="settings.html"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
+ <div class="sidebar-user"><div class="user-avatar">AR</div><div class="user-copy"><strong>Aditya Rizky</strong><small>Pengguna personal</small></div><button class="icon-btn" aria-label="Menu pengguna"><i class="bi bi-three-dots"></i></button></div>
+</div></aside>
+  <div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileNav" aria-labelledby="mobileNavLabel">
+    <div class="offcanvas-header"><h5 class="offcanvas-title" id="mobileNavLabel">Navigasi FinTrack</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button></div>
+    <div class="offcanvas-body">
+<div class="brand-lockup">
+  <div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+  <div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div>
+</div>
+<div class="workspace-switcher">
+  <div class="workspace-avatar">AR</div>
+  <div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div>
+  <i class="bi bi-chevron-down ms-auto"></i>
+</div>
+<div class="nav-section-label">MENU UTAMA</div>
+<a class="nav-link" href="index.html"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+<a class="nav-link" href="transactions.html"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
+<a class="nav-link" href="wallets.html"><i class="bi bi-wallet2"></i><span>Rekening & Dompet</span></a>
+<a class="nav-link" href="budgets.html"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
+<a class="nav-link active" href="goals.html"><i class="bi bi-bullseye"></i><span>Target Tabungan</span></a>
+<a class="nav-link" href="bills.html"><i class="bi bi-calendar2-check"></i><span>Tagihan & Pengingat</span></a>
+<a class="nav-link" href="reports.html"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
+<a class="nav-link " href="settings.html"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
+<div class="sidebar-bottom">
+ <div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><a href="reports.html">Lihat ringkasan <i class="bi bi-arrow-right"></i></a></div>
+ <a class="nav-link" href="settings.html"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
+ <div class="sidebar-user"><div class="user-avatar">AR</div><div class="user-copy"><strong>Aditya Rizky</strong><small>Pengguna personal</small></div><button class="icon-btn" aria-label="Menu pengguna"><i class="bi bi-three-dots"></i></button></div>
+</div></div>
+  </div>
+  <main class="main-panel">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="icon-btn mobile-menu d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="Buka navigasi"><i class="bi bi-list"></i></button>
+        <div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>Target Tabungan</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-date d-none d-md-flex"><i class="bi bi-calendar3"></i><span id="todayLabel">Selasa, 17 November 2026</span></div>
+        <button class="icon-btn" id="themeToggle" title="Ganti tema" aria-label="Ganti tema"><i class="bi bi-moon-stars"></i></button>
+        <div class="dropdown">
+          <button class="icon-btn notification-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi"><i class="bi bi-bell"></i><span class="notification-dot"></span></button>
+          <div class="dropdown-menu dropdown-menu-end notification-menu"><div class="dropdown-heading"><strong>Notifikasi</strong><a href="bills.html">Lihat semua</a></div><div class="notification-item"><span class="notification-symbol warning"><i class="bi bi-calendar-event"></i></span><div><strong>Tagihan internet</strong><small>Jatuh tempo dalam 2 hari</small></div></div><div class="notification-item"><span class="notification-symbol success"><i class="bi bi-check2-circle"></i></span><div><strong>Transaksi tersimpan</strong><small>Pengeluaran berhasil dicatat</small></div></div></div>
+        </div>
+        <div class="topbar-profile"><div class="user-avatar">AR</div><div class="topbar-profile-copy d-none d-md-block"><strong>Aditya Rizky</strong><small>Personal</small></div><i class="bi bi-chevron-down small text-muted"></i></div>
+      </div>
+    </header>
+    <section class="page-content">
+      <div class="page-heading"><div><div class="eyebrow">PERSONAL FINANCE</div><h1>Target Tabungan</h1><p>Wujudkan rencana keuanganmu satu per satu.</p></div><div class="page-heading-actions"><button class="btn btn-primary" type="button" data-open-goal-modal><i class="bi bi-plus-lg me-1"></i>Buat target</button></div></div>
+      
+<div class="goals-summary mb-4">
+  <div><span class="metric-label">Total target tabungan</span><strong id="totalGoalTarget">Rp 0</strong><small id="activeGoalCount">0 target belum tercapai</small></div>
+  <div><span class="metric-label">Sudah terkumpul</span><strong id="totalGoalSaved">Rp 0</strong><small class="text-success" id="overallGoalPercent">0% dari seluruh target</small></div>
+  <div class="goals-summary-icon"><i class="bi bi-piggy-bank"></i></div>
+</div>
+<div class="section-heading-row">
+  <div><h2>Target tabunganmu</h2><p>Setiap langkah kecil mendekatkanmu ke tujuan.</p></div>
+  <button class="btn btn-primary" type="button" data-open-goal-modal><i class="bi bi-plus-lg me-1"></i>Buat target</button>
+</div>
+<div class="row g-3 g-xl-4" id="goalsGrid" aria-live="polite"></div>
+<div class="empty-state d-none goal-empty-state" id="emptyGoals">
+  <i class="bi bi-bullseye"></i>
+  <strong>Belum ada target tabungan</strong>
+  <span>Buat target pertamamu, tentukan nominal, lalu catat setoran untuk memantau progresnya.</span>
+  <button class="btn btn-primary btn-sm mt-2" type="button" data-open-goal-modal><i class="bi bi-plus-lg me-1"></i>Buat target</button>
+</div>
+<div class="goal-footnote"><i class="bi bi-info-circle me-1"></i>Setoran pada target tabungan hanya mencatat progres menabung. Pencatatan ini tidak mengubah saldo rekening atau membuat transaksi pengeluaran.</div>
+
+<footer class="app-footer"><span>© 2026 FinTrack. Dibuat untuk membantu keputusan finansial yang lebih baik.</span><span><i class="bi bi-shield-check me-1"></i>Data demo · Tersimpan lokal di browser</span></footer>
+    </section>
+  </main>
+</div>
+<div class="modal fade" id="goalModal" tabindex="-1" aria-labelledby="goalModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content fin-modal">
+      <div class="modal-header">
+        <div><h5 class="modal-title" id="goalModalTitle">Buat target tabungan</h5><p class="modal-subtitle" id="goalModalDescription">Tentukan tujuan, nominal, dan tanggal yang ingin dicapai.</p></div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <form id="goalForm" novalidate>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label" for="goalName">Nama target <span class="text-danger">*</span></label><input class="form-control" id="goalName" name="name" maxlength="80" minlength="2" required placeholder="Contoh: Beli laptop baru"></div>
+          <div class="row g-3">
+            <div class="col-12 col-sm-6"><label class="form-label" for="goalCategory">Kategori <span class="text-danger">*</span></label><select class="form-select" id="goalCategory" name="category" required><option value="">Pilih kategori</option><option>Gadget</option><option>Perjalanan</option><option>Dana darurat</option><option>Pendidikan</option><option>Kendaraan</option><option>Rumah</option><option>Lainnya</option></select></div>
+            <div class="col-12 col-sm-6"><label class="form-label" for="goalTargetAmount">Nominal target (Rp) <span class="text-danger">*</span></label><input class="form-control" id="goalTargetAmount" name="targetAmount" type="number" min="1" step="1" inputmode="numeric" required placeholder="Contoh: 15000000"></div>
+            <div class="col-12"><label class="form-label" for="goalTargetDate">Tanggal target <span class="text-danger">*</span></label><input class="form-control" id="goalTargetDate" name="targetDate" type="date" required></div>
+            <div class="col-12"><label class="form-label" for="goalNote">Catatan <span class="text-muted fw-normal">(opsional)</span></label><textarea class="form-control" id="goalNote" name="note" rows="2" maxlength="180" placeholder="Tuliskan alasan atau rencana untuk target ini..."></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="saveGoalButton">Simpan target</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="contributionModal" tabindex="-1" aria-labelledby="contributionModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content fin-modal">
+      <div class="modal-header">
+        <div><h5 class="modal-title" id="contributionModalTitle">Tambah tabungan</h5><p class="modal-subtitle" id="contributionGoalName">Nama target</p></div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <form id="contributionForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" name="goalId">
+          <div class="goal-contribution-context mb-3" id="contributionGoalSummary">Target Rp 0 · Terkumpul Rp 0</div>
+          <div class="mb-3"><label class="form-label" for="contributionAmount">Nominal setoran (Rp) <span class="text-danger">*</span></label><input class="form-control" id="contributionAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" required placeholder="Contoh: 250000"></div>
+          <div class="mb-3"><label class="form-label" for="contributionDate">Tanggal setoran <span class="text-danger">*</span></label><input class="form-control" id="contributionDate" name="date" type="date" required></div>
+          <div><label class="form-label" for="contributionNote">Catatan <span class="text-muted fw-normal">(opsional)</span></label><input class="form-control" id="contributionNote" name="note" maxlength="120" placeholder="Contoh: Setoran dari uang saku"></div>
+          <div class="goal-info-note mt-3"><i class="bi bi-info-circle me-2"></i>Setoran ini hanya memperbarui progres target. Saldo rekening dan transaksi tidak berubah.</div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Simpan setoran</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="goalHistoryModal" tabindex="-1" aria-labelledby="goalHistoryTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content fin-modal">
+      <div class="modal-header">
+        <div><h5 class="modal-title" id="goalHistoryTitle">Riwayat kontribusi</h5><p class="modal-subtitle" id="goalHistoryDescription">Riwayat setoran target tabungan.</p></div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body"><div class="goal-history-list" id="goalHistoryList"></div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast app-toast" role="status" aria-live="polite" aria-atomic="true"><div class="d-flex"><div class="toast-body"><i class="bi bi-check-circle-fill me-2"></i><span id="toastMessage">Berhasil.</span></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0B0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="assets/js/fintrack.js"></script>
+<script src="assets/js/goals.js"></script>
+</body></html>

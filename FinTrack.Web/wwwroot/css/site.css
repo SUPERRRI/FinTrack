@@ -1,0 +1,4 @@
+:root { color-scheme: light; }
+body { background: #f5f6fb; color: #1c2434; min-height: 100vh; }
+.ft-navbar { background: #20263a; }
+.ft-card { background: #fff; border: 1px solid #e5e8f0; border-radius: 18px; box-shadow: 0 12px 32px rgba(30, 41, 59, .05); }

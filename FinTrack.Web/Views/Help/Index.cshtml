@@ -1,0 +1,438 @@
+@model FinTrack.Web.ViewModels.HelpIndexViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Pusat Bantuan";
+    ViewData["ActiveMenu"] = "Help";
+    ViewData["PreferredTheme"] = Model.PreferredTheme;
+    ViewData["DisplayName"] = Model.DisplayName;
+    ViewData["AvatarUrl"] = Model.AvatarUrl;
+    ViewData["UnreadNotificationCount"] = Model.UnreadNotificationCount;
+    ViewData["ThemeController"] = "Help";
+
+    var defaultMessage = $"Halo Admin FinTrack, saya {Model.DisplayName} ingin bertanya mengenai penggunaan aplikasi FinTrack.";
+    var waBaseUrl = $"https://wa.me/{Model.WhatsAppNumber}";
+    var tgBaseUrl = $"https://t.me/{Model.TelegramUsername}";
+}
+
+@section Styles {
+<style>
+.help-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+}
+.help-status-pill i {
+    font-size: 8px;
+}
+.help-topic-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+.help-topic-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 4px;
+}
+.help-topic-chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .18s ease;
+}
+.help-topic-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+}
+.help-topic-chip.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+.help-contact-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color .2s ease, transform .2s ease;
+}
+.help-contact-card:hover {
+    border-color: rgba(98, 89, 232, .35);
+    transform: translateY(-2px);
+}
+.help-contact-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.help-channel-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    flex: none;
+}
+.help-channel-icon.whatsapp {
+    background: rgba(33, 181, 143, .14);
+    color: #169c77;
+}
+.help-channel-icon.telegram {
+    background: rgba(42, 171, 238, .14);
+    color: #229ed9;
+}
+.help-contact-card h3 {
+    font: 800 16px var(--font-heading);
+    color: var(--ink);
+    margin: 0;
+}
+.help-contact-card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+.help-contact-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+.help-contact-meta strong {
+    color: var(--ink);
+}
+.help-contact-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.btn-whatsapp {
+    background: #16a37a;
+    border-color: #16a37a;
+    color: #fff;
+}
+.btn-whatsapp:hover {
+    background: #128a67;
+    border-color: #128a67;
+    color: #fff;
+}
+.btn-telegram {
+    background: #229ed9;
+    border-color: #229ed9;
+    color: #fff;
+}
+.btn-telegram:hover {
+    background: #1b89be;
+    border-color: #1b89be;
+    color: #fff;
+}
+.help-guide-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    height: 100%;
+}
+.help-guide-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+.help-guide-card h4 {
+    font: 700 13px var(--font-heading);
+    color: var(--ink);
+    margin: 0 0 6px;
+}
+.help-guide-card p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+.help-faq .accordion-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px !important;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+.help-faq .accordion-button {
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 15px 18px;
+    box-shadow: none;
+}
+.help-faq .accordion-button:not(.collapsed) {
+    background: var(--surface-soft);
+    color: var(--primary);
+}
+.help-faq .accordion-body {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.65;
+    padding: 14px 18px 18px;
+    border-top: 1px solid var(--line);
+}
+body[data-theme="dark"] .help-faq .accordion-button::after {
+    filter: invert(1) grayscale(100%) brightness(180%);
+}
+</style>
+}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">DUKUNGAN &amp; PANDUAN</div>
+        <h1>Pusat Bantuan</h1>
+        <p>Butuh bantuan cepat atau ada kendala saat memakai FinTrack? Pilih topik dan hubungi kami langsung.</p>
+    </div>
+    <div class="page-heading-actions">
+        <span class="help-status-pill"><i class="bi bi-circle-fill"></i> Dukungan aktif · WhatsApp &amp; Telegram</span>
+    </div>
+</div>
+
+<div class="help-topic-bar" role="group" aria-label="Pilih topik bantuan">
+    <span class="help-topic-label"><i class="bi bi-chat-dots me-1"></i>Topik cepat:</span>
+    <button type="button" class="help-topic-chip active" data-topic="Pertanyaan umum seputar FinTrack">Pertanyaan Umum</button>
+    <button type="button" class="help-topic-chip" data-topic="Kendala transaksi atau saldo rekening">Transaksi &amp; Saldo</button>
+    <button type="button" class="help-topic-chip" data-topic="Bantuan anggaran, target tabungan, atau tagihan">Anggaran &amp; Tagihan</button>
+    <button type="button" class="help-topic-chip" data-topic="Laporan bug atau saran fitur baru">Lapor Bug / Saran</button>
+</div>
+
+<div class="row g-3 g-xl-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <article class="help-contact-card">
+            <div class="help-contact-head">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="help-channel-icon whatsapp"><i class="bi bi-whatsapp"></i></div>
+                    <div>
+                        <h3>Chat via WhatsApp</h3>
+                        <small class="text-muted">Langsung ke room chat admin</small>
+                    </div>
+                </div>
+                <span class="badge-soft success">Respon cepat</span>
+            </div>
+            <p>Cocok untuk konsultasi kendala akun, pertanyaan transaksi, atau bantuan teknis secara langsung melalui WhatsApp.</p>
+            <div class="help-contact-meta">
+                <span><i class="bi bi-telephone me-1"></i>Nomor: <strong>+@Model.WhatsAppNumber</strong></span>
+                <span><i class="bi bi-clock me-1"></i>Setiap hari · 08.00 – 21.00 WIB</span>
+            </div>
+            <div class="help-contact-actions">
+                <a id="waChatLink"
+                   class="btn btn-whatsapp"
+                   href="@($"{waBaseUrl}?text={Uri.EscapeDataString(defaultMessage)}")"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <i class="bi bi-whatsapp me-2"></i>Buka Chat WhatsApp
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="copyHelpMessage">
+                    <i class="bi bi-clipboard me-1"></i>Salin pesan
+                </button>
+            </div>
+        </article>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <article class="help-contact-card">
+            <div class="help-contact-head">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="help-channel-icon telegram"><i class="bi bi-telegram"></i></div>
+                    <div>
+                        <h3>Chat via Telegram</h3>
+                        <small class="text-muted">Room chat pribadi &amp; kirim screenshot</small>
+                    </div>
+                </div>
+                <span class="badge-soft neutral">@@@Model.TelegramUsername</span>
+            </div>
+            <p>Hubungi lewat Telegram jika kamu ingin mengirim detail kendala, tangkapan layar, atau masukan fitur baru dengan cepat.</p>
+            <div class="help-contact-meta">
+                <span><i class="bi bi-send me-1"></i>Username: <strong>@@@Model.TelegramUsername</strong></span>
+                <span><i class="bi bi-shield-check me-1"></i>Terhubung langsung ke chat room</span>
+            </div>
+            <div class="help-contact-actions">
+                <a id="tgChatLink"
+                   class="btn btn-telegram"
+                   href="@($"{tgBaseUrl}?text={Uri.EscapeDataString(defaultMessage)}")"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <i class="bi bi-telegram me-2"></i>Buka Chat Telegram
+                </a>
+            </div>
+        </article>
+    </div>
+</div>
+
+<div class="section-heading-row mb-3">
+    <div>
+        <h2>Panduan singkat fitur</h2>
+        <p>Ringkasan cara kerja fitur utama di FinTrack.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="help-guide-card">
+            <div class="help-guide-icon"><i class="bi bi-wallet2"></i></div>
+            <h4>Rekening &amp; Saldo</h4>
+            <p>Saldo dihitung otomatis dari saldo awal ditambah pemasukan, dikurangi pengeluaran, transfer keluar, dan setoran tabungan.</p>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="help-guide-card">
+            <div class="help-guide-icon"><i class="bi bi-pie-chart"></i></div>
+            <h4>Anggaran Bulanan</h4>
+            <p>Tetapkan batas pengeluaran per kategori tiap bulan. Bar progres otomatis berubah kuning di 80% dan merah saat melewati batas.</p>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="help-guide-card">
+            <div class="help-guide-icon"><i class="bi bi-bullseye"></i></div>
+            <h4>Target Tabungan</h4>
+            <p>Catat setoran langsung dari rekening pilihan. Riwayat setoran tersimpan rapi dan otomatis memotong saldo rekening sumber.</p>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="help-guide-card">
+            <div class="help-guide-icon"><i class="bi bi-calendar2-check"></i></div>
+            <h4>Tagihan &amp; Pengingat</h4>
+            <p>Aktifkan tagihan berulang agar periode berikutnya otomatis dibuat saat tagihan saat ini ditandai lunas.</p>
+        </div>
+    </div>
+</div>
+
+<div class="panel-card">
+    <div class="panel-header">
+        <div>
+            <h3>Pertanyaan yang sering diajukan (FAQ)</h3>
+            <p>Jawaban cepat sebelum kamu menghubungi tim bantuan.</p>
+        </div>
+    </div>
+    <div class="accordion help-faq" id="helpFaqAccordion">
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+                    Apakah transfer antar-rekening dihitung sebagai pengeluaran?
+                </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#helpFaqAccordion">
+                <div class="accordion-body">
+                    Tidak. Transfer antar-rekening hanya memindahkan dana dari rekening asal ke rekening tujuan, sehingga tidak memengaruhi total pemasukan atau total pengeluaran di Dashboard maupun Laporan Keuangan.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+                    Apa yang terjadi saat saya menekan "Tandai lunas" pada Tagihan?
+                </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#helpFaqAccordion">
+                <div class="accordion-body">
+                    FinTrack otomatis membuat transaksi pengeluaran pada rekening pembayaran yang dipilih sehingga saldo rekening ikut berkurang. Jika tagihan bersifat berulang, tagihan untuk periode berikutnya juga langsung dibuatkan.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+                    Bagaimana cara mengganti tema gelap/terang atau format mata uang?
+                </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#helpFaqAccordion">
+                <div class="accordion-body">
+                    Kamu bisa mengganti tema langsung lewat tombol bulan/matahari di kanan atas, atau membuka menu <strong>Pengaturan &rarr; Preferensi</strong> untuk mengatur tema dan format tampilan rupiah secara permanen.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
+                    Bagaimana cara mengekspor laporan keuangan ke PDF atau Excel?
+                </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#helpFaqAccordion">
+                <div class="accordion-body">
+                    Buka menu <strong>Laporan Keuangan</strong>, pilih periode serta rekening yang diinginkan, lalu klik tombol <strong>Unduh PDF</strong> atau <strong>Excel</strong> di bagian filter laporan.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const waBase = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(waBaseUrl));
+    const tgBase = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(tgBaseUrl));
+    const userName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DisplayName));
+    const waLink = document.getElementById('waChatLink');
+    const tgLink = document.getElementById('tgChatLink');
+    const copyBtn = document.getElementById('copyHelpMessage');
+    let currentTopic = 'Pertanyaan umum seputar FinTrack';
+
+    function buildMessage(topic) {
+        return `Halo Admin FinTrack, saya ${userName} ingin konsultasi mengenai: ${topic}.`;
+    }
+
+    function updateLinks(topic) {
+        currentTopic = topic;
+        const encoded = encodeURIComponent(buildMessage(topic));
+        if (waLink) waLink.href = `${waBase}?text=${encoded}`;
+        if (tgLink) tgLink.href = `${tgBase}?text=${encoded}`;
+    }
+
+    document.querySelectorAll('.help-topic-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            document.querySelectorAll('.help-topic-chip').forEach((item) => item.classList.remove('active'));
+            chip.classList.add('active');
+            updateLinks(chip.dataset.topic || 'Pertanyaan umum seputar FinTrack');
+        });
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(buildMessage(currentTopic));
+            const original = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="bi bi-check2 me-1"></i>Tersalin';
+            setTimeout(() => { copyBtn.innerHTML = original; }, 1800);
+        } catch {
+            // Abaikan jika browser menolak akses clipboard.
+        }
+    });
+})();
+</script>
+}

@@ -1,0 +1,515 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Kelola keuangan dengan lebih teratur";
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="FinTrack — aplikasi pengelolaan keuangan pribadi untuk mencatat transaksi, anggaran, tagihan, dan target tabungan." />
+    <title>@ViewData["Title"] | FinTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/fintrack.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        .landing-body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(98, 89, 232, .10), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(21, 155, 120, .09), transparent 34%),
+                var(--canvas);
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+        }
+        .landing-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(14px);
+            background: rgba(255, 255, 255, .82);
+            border-bottom: 1px solid var(--line);
+        }
+        body[data-theme="dark"] .landing-nav {
+            background: rgba(21, 26, 39, .84);
+        }
+        .landing-container {
+            width: min(100%, 1160px);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .landing-nav-inner {
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .landing-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .landing-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .theme-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            transition: .2s ease;
+        }
+        .theme-toggle-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+        .landing-main {
+            flex: 1;
+            padding: 56px 0 64px;
+        }
+        .landing-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+            gap: 44px;
+            align-items: center;
+        }
+        .landing-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            margin-bottom: 18px;
+        }
+        .landing-title {
+            font: 800 clamp(32px, 4.4vw, 48px)/1.14 var(--font-heading);
+            letter-spacing: -1.4px;
+            margin: 0 0 18px;
+            color: var(--ink);
+        }
+        .landing-title span {
+            color: var(--primary);
+        }
+        .landing-subtitle {
+            font-size: 15px;
+            line-height: 1.75;
+            color: var(--muted);
+            max-width: 560px;
+            margin: 0 0 28px;
+        }
+        .landing-cta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .landing-cta .btn {
+            padding: 11px 22px;
+            font-size: 13px;
+            border-radius: 11px;
+        }
+        .landing-trust {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .landing-trust span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .landing-trust i {
+            color: var(--green);
+        }
+        .preview-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+        .preview-balance {
+            border-radius: 16px;
+            background: linear-gradient(125deg, #544cd6, #7469ee);
+            color: #fff;
+            padding: 22px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .preview-balance:after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .15);
+            right: -55px;
+            top: -75px;
+        }
+        .preview-balance small {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 1.2px;
+            opacity: .82;
+            font-weight: 700;
+        }
+        .preview-balance strong {
+            display: block;
+            font: 800 28px var(--font-heading);
+            letter-spacing: -.8px;
+            margin: 8px 0 12px;
+        }
+        .preview-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 52px;
+            padding-top: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, .18);
+        }
+        .preview-bars i {
+            flex: 1;
+            border-radius: 4px 4px 0 0;
+            background: linear-gradient(180deg, #8ce8cf, rgba(255, 255, 255, .45));
+        }
+        .preview-stats {
+            display: grid;
+            gap: 10px;
+        }
+        .preview-stat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+        }
+        .preview-stat-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .preview-stat-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+        }
+        .preview-stat-icon.mint { background: var(--green-soft); color: var(--green); }
+        .preview-stat-icon.purple { background: var(--primary-soft); color: var(--primary); }
+        .preview-stat-icon.amber { background: var(--amber-soft); color: var(--amber); }
+        .preview-stat-left strong {
+            display: block;
+            font-size: 12px;
+            color: var(--ink);
+        }
+        .preview-stat-left small {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+        }
+        .preview-stat-value {
+            font: 700 12px var(--font-heading);
+            color: var(--ink);
+            white-space: nowrap;
+        }
+        .landing-features {
+            margin-top: 64px;
+        }
+        .landing-features-head {
+            margin-bottom: 24px;
+        }
+        .landing-features-head .eyebrow {
+            margin-bottom: 6px;
+        }
+        .landing-features-head h2 {
+            font: 800 22px var(--font-heading);
+            letter-spacing: -.5px;
+            margin: 0 0 6px;
+        }
+        .landing-features-head p {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .feature-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            margin-bottom: 14px;
+        }
+        .feature-icon.purple { background: var(--primary-soft); color: var(--primary); }
+        .feature-icon.mint { background: var(--green-soft); color: var(--green); }
+        .feature-icon.amber { background: var(--amber-soft); color: var(--amber); }
+        .feature-icon.blue { background: #edf4ff; color: #5d8fd5; }
+        .feature-card h3 {
+            font: 700 14px var(--font-heading);
+            margin: 0 0 8px;
+            color: var(--ink);
+        }
+        .feature-card p {
+            font-size: 12px;
+            line-height: 1.65;
+            color: var(--muted);
+            margin: 0;
+        }
+        .landing-footer {
+            border-top: 1px solid var(--line);
+            padding: 20px 0;
+            font-size: 11px;
+            color: var(--muted);
+        }
+        .landing-footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        @@media (max-width: 991.98px) {
+            .landing-hero {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .feature-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @@media (max-width: 575.98px) {
+            .landing-container {
+                padding: 0 16px;
+            }
+            .landing-main {
+                padding: 36px 0 44px;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            .landing-nav-actions .btn {
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body class="landing-body" data-theme="light">
+    <header class="landing-nav">
+        <div class="landing-container landing-nav-inner">
+            <div class="landing-brand">
+                <div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+                <div>
+                    <div class="brand-name">fintrack<span>.</span></div>
+                    <div class="brand-caption">PERSONAL FINANCE</div>
+                </div>
+            </div>
+            <div class="landing-nav-actions">
+                <button type="button" class="theme-toggle-btn" id="landingThemeToggle" title="Ganti tema" aria-label="Ganti tema">
+                    <i class="bi bi-moon-stars" id="landingThemeIcon"></i>
+                </button>
+                <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Login">Masuk</a>
+                <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Buat Akun</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="landing-main">
+        <div class="landing-container">
+            <section class="landing-hero">
+                <div>
+                    <div class="landing-eyebrow">
+                        <i class="bi bi-stars"></i>
+                        <span>PERSONAL FINANCE MANAGEMENT</span>
+                    </div>
+                    <h1 class="landing-title">Kelola uangmu dengan lebih <span>terarah dan tenang.</span></h1>
+                    <p class="landing-subtitle">
+                        Catat pemasukan dan pengeluaran harian, atur batas anggaran bulanan, pantau progres target tabungan,
+                        hingga pengingat tagihan rutin dalam satu ruang kerja pribadi yang rapi.
+                    </p>
+                    <div class="landing-cta">
+                        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Buat Akun</a>
+                        <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Login">Masuk</a>
+                    </div>
+                    <div class="landing-trust">
+                        <span><i class="bi bi-check-circle-fill"></i> Pencatatan arus kas real-time</span>
+                        <span><i class="bi bi-check-circle-fill"></i> Anggaran &amp; target terstruktur</span>
+                        <span><i class="bi bi-check-circle-fill"></i> Tersedia mode terang &amp; gelap</span>
+                    </div>
+                </div>
+
+                <aside class="preview-card" aria-label="Ringkasan fitur FinTrack">
+                    <div class="preview-balance">
+                        <small>RINGKASAN RUANG PRIBADI</small>
+                        <strong>Rp 24.850.000</strong>
+                        <div class="preview-bars" aria-hidden="true">
+                            <i style="height: 36%"></i>
+                            <i style="height: 54%"></i>
+                            <i style="height: 46%"></i>
+                            <i style="height: 68%"></i>
+                            <i style="height: 58%"></i>
+                            <i style="height: 82%"></i>
+                            <i style="height: 74%"></i>
+                            <i style="height: 95%"></i>
+                        </div>
+                    </div>
+                    <div class="preview-stats">
+                        <div class="preview-stat-row">
+                            <div class="preview-stat-left">
+                                <span class="preview-stat-icon mint"><i class="bi bi-arrow-down-left"></i></span>
+                                <div>
+                                    <strong>Arus Kas Terpantau</strong>
+                                    <small>Pemasukan, pengeluaran &amp; transfer antar rekening</small>
+                                </div>
+                            </div>
+                            <span class="preview-stat-value text-success">+8,4%</span>
+                        </div>
+                        <div class="preview-stat-row">
+                            <div class="preview-stat-left">
+                                <span class="preview-stat-icon purple"><i class="bi bi-pie-chart"></i></span>
+                                <div>
+                                    <strong>Anggaran Terkendali</strong>
+                                    <small>Pantau batas belanja per kategori setiap bulan</small>
+                                </div>
+                            </div>
+                            <span class="preview-stat-value">68% terpakai</span>
+                        </div>
+                        <div class="preview-stat-row">
+                            <div class="preview-stat-left">
+                                <span class="preview-stat-icon amber"><i class="bi bi-bullseye"></i></span>
+                                <div>
+                                    <strong>Target Tabungan</strong>
+                                    <small>Progres dana darurat &amp; rencana jangka panjang</small>
+                                </div>
+                            </div>
+                            <span class="preview-stat-value">3 aktif</span>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+
+            <section class="landing-features">
+                <div class="landing-features-head">
+                    <div class="eyebrow">KENAPA FINTRACK</div>
+                    <h2>Semua catatan finansial dalam satu tempat</h2>
+                    <p>Dirancang agar kamu selalu tahu ke mana uangmu pergi dan seberapa dekat kamu dengan tujuanmu.</p>
+                </div>
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <div class="feature-icon purple"><i class="bi bi-wallet2"></i></div>
+                        <h3>Multi-Dompet &amp; Rekening</h3>
+                        <p>Kelola saldo bank, dompet digital, dan uang tunai sekaligus dengan riwayat transfer yang jelas.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon mint"><i class="bi bi-pie-chart"></i></div>
+                        <h3>Anggaran Bulanan</h3>
+                        <p>Tetapkan limit pengeluaran tiap kategori agar kebutuhan pokok tetap aman sebelum akhir bulan.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon amber"><i class="bi bi-piggy-bank"></i></div>
+                        <h3>Target &amp; Riwayat Setoran</h3>
+                        <p>Buat target tabungan impian, catat setoran dari rekening pilihan, dan pantau progresnya.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon blue"><i class="bi bi-calendar2-check"></i></div>
+                        <h3>Tagihan &amp; Laporan</h3>
+                        <p>Catat jadwal tagihan rutin agar tidak telat bayar dan evaluasi arus kas lewat laporan visual.</p>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="landing-footer">
+        <div class="landing-container landing-footer-inner">
+            <span>© @DateTime.Today.Year FinTrack. Personal Finance Management.</span>
+            <span>Atur uangmu lebih teratur, wujudkan rencanamu lebih cepat.</span>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const storageKey = 'fintrack-theme';
+            const toggleButton = document.getElementById('landingThemeToggle');
+            const themeIcon = document.getElementById('landingThemeIcon');
+
+            const readCookieTheme = () => {
+                const match = document.cookie.match(/(?:^|;\s*)fintrack-theme=(dark|light)/);
+                return match ? match[1] : null;
+            };
+
+            const persistTheme = (resolved) => {
+                try { localStorage.setItem(storageKey, resolved); } catch { }
+                document.cookie = `${storageKey}=${resolved}; path=/; max-age=31536000; SameSite=Lax`;
+            };
+
+            const applyTheme = (theme) => {
+                const resolved = theme === 'dark' ? 'dark' : 'light';
+                document.body.setAttribute('data-theme', resolved);
+                if (themeIcon) {
+                    themeIcon.className = resolved === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
+                }
+                if (toggleButton) {
+                    const label = resolved === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap';
+                    toggleButton.setAttribute('title', label);
+                    toggleButton.setAttribute('aria-label', label);
+                }
+            };
+
+            let savedTheme = null;
+            try { savedTheme = localStorage.getItem(storageKey); } catch { }
+            if (savedTheme !== 'dark' && savedTheme !== 'light') {
+                savedTheme = readCookieTheme() || 'light';
+            }
+            persistTheme(savedTheme);
+            applyTheme(savedTheme);
+
+            toggleButton?.addEventListener('click', () => {
+                const current = document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                const next = current === 'dark' ? 'light' : 'dark';
+                persistTheme(next);
+                applyTheme(next);
+            });
+        })();
+    </script>
+</body>
+</html>

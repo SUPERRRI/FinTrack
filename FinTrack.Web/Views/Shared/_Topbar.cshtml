@@ -1,0 +1,80 @@
+@inject FinTrack.Web.Services.INotificationService NotificationService
+@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "FinTrack";
+    var preferredTheme = ViewData["PreferredTheme"]?.ToString() == "dark" ? "dark" : "light";
+    var displayName = ViewData["DisplayName"]?.ToString() ?? "Pengguna FinTrack";
+    var avatarUrl = ViewData["AvatarUrl"]?.ToString();
+    var unreadNotificationCount = ViewData["UnreadNotificationCount"] is int count ? count : 0;
+    var nextTheme = preferredTheme == "dark" ? "light" : "dark";
+    var themeController = ViewData["ThemeController"]?.ToString() ?? "Wallets";
+    var themeMonth = ViewData["ThemeMonth"];
+    var themeYear = ViewData["ThemeYear"];
+    var themeFrom = ViewData["ThemeFrom"];
+    var themeTo = ViewData["ThemeTo"];
+    var themeWalletId = ViewData["ThemeWalletId"];
+    var themePreset = ViewData["ThemePreset"];
+    var dashboardNotifications = (ViewData["DashboardNotifications"] as IEnumerable<FinTrack.Web.ViewModels.DashboardNotificationViewModel>)?.ToList()
+        ?? await NotificationService.GetRecentAsync(5);
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var initials = string.Join("", displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[..1])).ToUpperInvariant();
+    if (string.IsNullOrWhiteSpace(initials)) initials = "FT";
+}
+<header class="topbar">
+    <div class="d-flex align-items-center gap-3"><button type="button" aria-label="Buka navigasi" class="icon-btn mobile-menu d-lg-none" data-bs-target="#mobileNav" data-bs-toggle="offcanvas"><i class="bi bi-list"></i></button><div class="breadcrumb-line"><a asp-controller="Dashboard" asp-action="Index">Workspace</a><i class="bi bi-chevron-right"></i><strong>@pageTitle</strong></div></div>
+    <div class="topbar-actions">
+        <div class="topbar-date d-none d-md-flex"><i class="bi bi-calendar3"></i><span>@DateTime.Today.ToString("dddd, dd MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("id-ID"))</span></div>
+        <form asp-controller="@themeController" asp-action="SetTheme" method="post" class="theme-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="theme" value="@nextTheme" />
+            @if (themeMonth is not null) { <input type="hidden" name="month" value="@themeMonth" /> }
+            @if (themeYear is not null) { <input type="hidden" name="year" value="@themeYear" /> }
+            @if (themeFrom is not null) { <input type="hidden" name="from" value="@themeFrom" /> }
+            @if (themeTo is not null) { <input type="hidden" name="to" value="@themeTo" /> }
+            @if (themeWalletId is not null) { <input type="hidden" name="walletId" value="@themeWalletId" /> }
+            @if (themePreset is not null) { <input type="hidden" name="preset" value="@themePreset" /> }
+            <button type="submit" aria-label="Ganti tema" class="icon-btn" title="Ganti tema"><i class="bi @(preferredTheme == "dark" ? "bi-sun" : "bi-moon-stars")"></i></button>
+        </form>
+        <div class="dropdown"><button type="button" aria-expanded="false" aria-label="Notifikasi" class="icon-btn notification-trigger" data-bs-toggle="dropdown"><i class="bi bi-bell"></i>@if (unreadNotificationCount > 0) { <span class="notification-dot"></span> }</button>
+            <div class="dropdown-menu dropdown-menu-end notification-menu">
+                <div class="dropdown-heading">
+                    <div><strong>Notifikasi</strong><span class="small text-secondary ms-2">@unreadNotificationCount belum dibaca</span></div>
+                    @if (unreadNotificationCount > 0)
+                    {
+                        <form asp-controller="Notifications" asp-action="MarkAllAsRead" method="post" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Tandai semua</button>
+                        </form>
+                    }
+                </div>
+                @if (dashboardNotifications.Any())
+                {
+                    @foreach (var notification in dashboardNotifications)
+                    {
+                        <div class="notification-item @(notification.IsRead ? "opacity-75" : "")">
+                            <span class="notification-symbol"><i class="bi @(notification.IsRead ? "bi-check2" : "bi-bell")"></i></span>
+                            <div class="flex-grow-1">
+                                <strong>@notification.Title</strong>
+                                <small>@notification.Message</small>
+                            </div>
+                            @if (!notification.IsRead && notification.Id > 0)
+                            {
+                                <form asp-controller="Notifications" asp-action="MarkAsRead" method="post" class="m-0 ms-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@notification.Id" />
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none" title="Tandai sudah dibaca" aria-label="Tandai sudah dibaca"><i class="bi bi-check2-circle"></i></button>
+                                </form>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="dashboard-empty-inline px-3">Notifikasi keuangan akan tampil di sini.</div>
+                }
+            </div>
+        </div>
+        <div class="topbar-profile"><div class="user-avatar @(avatarUrl is null ? "" : "has-photo")">@if (avatarUrl is not null) { <img src="@avatarUrl" alt="Foto profil" /> } else { @initials }</div><div class="topbar-profile-copy d-none d-md-block"><strong>@displayName</strong><small>Personal</small></div></div>
+    </div>
+</header>

@@ -1,0 +1,316 @@
+@model WalletsIndexViewModel
+@using System.Globalization
+@using FinTrack.Web.Models
+@{
+    ViewData["Title"] = "Rekening & Dompet";
+    ViewData["ActiveMenu"] = "Wallets";
+    ViewData["PreferredTheme"] = Model.PreferredTheme;
+    ViewData["DisplayName"] = Model.DisplayName;
+    ViewData["AvatarUrl"] = Model.AvatarUrl;
+    ViewData["UnreadNotificationCount"] = Model.UnreadNotificationCount;
+    var idCulture = CultureInfo.GetCultureInfo("id-ID");
+    string Money(decimal amount)
+    {
+        var number = amount.ToString("N0", idCulture);
+        return Model.CurrencyFormat switch { "compact" => $"Rp{number}", "suffix" => $"{number} IDR", _ => $"Rp {number}" };
+    }
+    string DateLabel(DateOnly date) => date.ToDateTime(TimeOnly.MinValue).ToString("dd MMM yyyy", idCulture);
+}
+@section Styles {
+<style>
+        .wallet-card { border-radius: 16px; padding: 20px; color: #fff; position: relative; overflow: hidden; box-shadow: 0 12px 25px rgba(24, 39, 75, .12); }
+        .wallet-card::after { content: ""; position: absolute; width: 190px; height: 190px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; right: -70px; top: -95px; pointer-events: none; }
+        .wallet-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; position: relative; z-index: 1; }
+        .wallet-brand { font: 700 14px Manrope, sans-serif; display: flex; align-items: center; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+        .wallet-chip { font-size: 8px; letter-spacing: .8px; font-weight: 800; background: rgba(255,255,255,.17); border: 1px solid rgba(255,255,255,.18); padding: 5px 8px; border-radius: 20px; white-space: nowrap; }
+        .wallet-number { font-size: 11px; letter-spacing: 1.4px; opacity: .85; margin: 23px 0 15px; position: relative; z-index: 1; }
+        .wallet-balance-label { display: block; font-size: 9px; opacity: .76; letter-spacing: .5px; position: relative; z-index: 1; }
+        .wallet-balance { display: block; font: 800 23px Manrope, sans-serif; letter-spacing: -.6px; margin: 3px 0 17px; overflow-wrap: anywhere; position: relative; z-index: 1; }
+        .wallet-card-bottom { display: flex; justify-content: space-between; gap: 10px; align-items: center; border-top: 1px solid rgba(255,255,255,.2); padding-top: 12px; font-size: 9px; opacity: .85; position: relative; z-index: 1; }
+        .wallet-card-bottom span { overflow-wrap: anywhere; }
+        .wallet-card-bottom .wallet-actions { display: flex; align-items: center; gap: 6px; }
+        .wallet-card-icon-btn { width: 29px; height: 29px; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; background: rgba(255,255,255,.13); color: #fff; display: grid; place-items: center; }
+        .wallet-card-icon-btn:hover { background: rgba(255,255,255,.27); color: #fff; }
+        .wallet-card-icon-btn-danger:hover { background: rgba(255,115,130,.32); }
+        .wallet-card--bank { background: linear-gradient(130deg,#174a83,#2876b8); }
+        .wallet-card--ewallet { background: linear-gradient(130deg,#3d45b8,#676fe0); }
+        .wallet-card--cash { background: linear-gradient(130deg,#16866f,#2ab79a); }
+        .wallet-card--other { background: linear-gradient(130deg,#7250a8,#9a72cf); }
+        .wallet-card--archived { filter: saturate(.65); opacity: .88; }
+        .wallet-archive-label { display: inline-flex; align-items: center; gap: 5px; font-size: 8px; font-weight: 800; letter-spacing: .6px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); border-radius: 20px; padding: 5px 8px; }
+        .wallet-empty-state { width: 100%; padding: 40px 18px; text-align: center; color: var(--muted); }
+        .wallet-empty-state > i { font-size: 30px; display: block; margin-bottom: 10px; color: var(--primary); }
+        .wallet-empty-state strong { display: block; color: var(--ink); font-size: 13px; margin-bottom: 5px; }
+        .wallet-empty-state span { font-size: 10px; }
+        .wallet-section-heading { margin-top: 8px; }
+        .wallet-section-heading .btn { white-space: nowrap; }
+        .transfer-info-note { padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--muted); font-size: 10px; line-height: 1.6; }
+        .wallet-archive-section { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 20px; background: var(--surface); }
+        .wallet-archive-section summary { cursor: pointer; padding: 15px 18px; color: var(--ink); font-size: 11px; font-weight: 700; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+        .wallet-archive-section summary::-webkit-details-marker { display: none; }
+        .wallet-archive-section summary .archive-meta { color: var(--muted); font-size: 9px; font-weight: 500; }
+        .wallet-archive-content { padding: 0 16px 16px; }
+        .wallet-validation { font-size: 10px; }
+        .validation-summary-valid { display: none; }
+        .wallet-form-note { font-size: 9px; color: var(--muted); margin-top: 5px; }
+        .wallet-toast-alert {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 1090;
+            width: min(430px, calc(100vw - 2.5rem));
+            margin: 0;
+            padding: .9rem 1rem;
+            font-size: 13px;
+            line-height: 1.45;
+            border-radius: 12px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, .18);
+            animation: walletToastEnter .22s ease-out;
+        }
+        @@keyframes walletToastEnter {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @@media (max-width: 575.98px) {
+            .wallet-toast-alert {
+                top: .75rem;
+                right: .75rem;
+                width: calc(100vw - 1.5rem);
+            }
+        }
+        .wallet-table-note { color: var(--muted); font-size: 9px; }
+        @@media(max-width:767.98px) { .wallet-section-heading .d-flex { width: 100%; } .wallet-section-heading .d-flex .btn { flex: 1; } .wallet-card { min-height: 205px; } .wallet-card-top { flex-wrap: wrap; } .wallet-balance { font-size: 20px; } }
+</style>
+}
+
+            <div class="page-heading">
+                <div><div class="eyebrow">PERSONAL FINANCE</div><h1>Rekening &amp; Dompet</h1><p>Pantau saldo dari semua rekening dan dompetmu dalam satu tempat.</p></div>
+                <div class="page-heading-actions"><button class="btn btn-primary" type="button" data-open-wallet-modal><i class="bi bi-plus-lg me-1"></i>Tambah rekening</button></div>
+            </div>
+
+            @if (!Model.DatabaseConnected)
+            {
+                <div class="alert alert-warning wallet-toast-alert"><i class="bi bi-exclamation-triangle me-2"></i>Database belum dapat diakses. Periksa koneksi SQL Server, lalu muat ulang halaman.</div>
+            }
+            @if (TempData["WalletSuccess"] is string successMessage) { <div class="alert alert-success wallet-toast-alert alert-dismissible fade show" role="alert"><i class="bi bi-check-circle me-2"></i>@successMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div> }
+            @if (TempData["WalletInfo"] is string infoMessage) { <div class="alert alert-info wallet-toast-alert alert-dismissible fade show" role="alert"><i class="bi bi-info-circle me-2"></i>@infoMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div> }
+            @if (TempData["WalletError"] is string errorMessage) { <div class="alert alert-danger wallet-toast-alert alert-dismissible fade show" role="alert"><i class="bi bi-exclamation-circle me-2"></i>@errorMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div> }
+
+            <div class="row g-3 g-xl-4 mb-4">
+                <div class="col-12 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-label">Total saldo rekening aktif</span><span class="metric-icon mint"><i class="bi bi-wallet2"></i></span></div><strong class="metric-value">@Money(Model.TotalBalance)</strong><span class="metric-foot">Akumulasi saldo seluruh rekening aktif</span></div></div>
+                <div class="col-6 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-label">Rekening aktif</span><span class="metric-icon blue"><i class="bi bi-credit-card-2-front"></i></span></div><strong class="metric-value">@Model.ActiveWalletCount rekening</strong><span class="metric-foot">Bank, e-wallet, dan tunai</span></div></div>
+                <div class="col-6 col-md-4"><div class="metric-card"><div class="metric-top"><span class="metric-label">Transfer bulan ini</span><span class="metric-icon"><i class="bi bi-arrow-left-right"></i></span></div><strong class="metric-value">@Money(Model.MonthlyTransferTotal)</strong><span class="metric-foot">@Model.MonthlyTransferCount aktivitas transfer</span></div></div>
+            </div>
+
+            <div class="section-heading-row wallet-section-heading">
+                <div><h2>Rekening milikmu</h2><p>Saldo dihitung dari saldo awal, pemasukan, pengeluaran, dan transfer.</p></div>
+                <div class="d-flex gap-2 flex-wrap"><button class="btn btn-outline-secondary" type="button" data-show-transfers><i class="bi bi-clock-history me-1"></i>Lihat aktivitas</button><button class="btn btn-outline-primary" type="button" data-open-transfer-modal @(Model.TransferWalletOptions.Count < 2 ? "disabled" : "")><i class="bi bi-arrow-left-right me-1"></i>Transfer</button><button class="btn btn-primary" type="button" data-open-wallet-modal><i class="bi bi-plus-lg me-1"></i>Tambah rekening</button></div>
+            </div>
+
+            <div class="row g-3 g-xl-4" aria-live="polite">
+                @if (Model.ActiveWallets.Count == 0)
+                {
+                    <div class="col-12"><div class="panel-card wallet-empty-state"><i class="bi bi-wallet2"></i><strong>Belum ada rekening atau dompet</strong><span>Tambahkan rekening pertamamu untuk mulai mengelola saldo.</span><div><button class="btn btn-primary mt-3" type="button" data-open-wallet-modal><i class="bi bi-plus-lg me-1"></i>Tambah rekening</button></div></div></div>
+                }
+                else
+                {
+                    @foreach (var wallet in Model.ActiveWallets)
+                    {
+                        <div class="col-12 col-md-6 col-xl-4">
+                            <article class="wallet-card @wallet.CardClass">
+                                <div class="wallet-card-top">
+                                    <span class="wallet-brand"><i class="bi @wallet.IconClass"></i>@wallet.Name</span>
+                                    <div class="wallet-card-top-actions"><span class="wallet-chip">@wallet.TypeLabel</span>
+                                        <button class="wallet-card-icon-btn" type="button" data-edit-wallet data-id="@wallet.Id" data-name="@wallet.Name" data-type="@wallet.Type" data-initial-balance="@wallet.InitialBalance.ToString(CultureInfo.InvariantCulture)" data-provider="@wallet.ProviderName" data-last-four="@wallet.LastFourDigits" data-notes="@wallet.Notes" aria-label="Edit @wallet.Name" title="Edit rekening"><i class="bi bi-pencil"></i></button>
+                                        <form asp-action="Delete" method="post" class="m-0" data-confirm-wallet-delete data-wallet-name="@wallet.Name" data-has-history="@wallet.HasHistory.ToString().ToLowerInvariant()"><input type="hidden" name="id" value="@wallet.Id" /><button class="wallet-card-icon-btn wallet-card-icon-btn-danger" type="submit" aria-label="Hapus atau arsipkan @wallet.Name" title="@(wallet.HasHistory ? "Arsipkan rekening" : "Hapus rekening")"><i class="bi @(wallet.HasHistory ? "bi-archive" : "bi-trash3")"></i></button></form>
+                                    </div>
+                                </div>
+                                <div class="wallet-number">@(string.IsNullOrWhiteSpace(wallet.LastFourDigits) ? wallet.TypeDetail : $"•••• •••• {wallet.LastFourDigits}")</div>
+                                <span class="wallet-balance-label">SALDO SAAT INI</span><strong class="wallet-balance">@Money(wallet.CurrentBalance)</strong>
+                                <div class="wallet-card-bottom"><span>@(wallet.ProviderName ?? "Personal account")</span><span>@(wallet.Notes is null ? wallet.TypeDetail : wallet.Notes)</span></div>
+                            </article>
+                        </div>
+                    }
+                }
+            </div>
+
+            @if (Model.ArchivedWallets.Count > 0)
+            {
+                <details class="wallet-archive-section">
+                    <summary><span><i class="bi bi-archive me-2"></i>Rekening diarsipkan <span class="archive-meta">(@Model.ArchivedWallets.Count rekening)</span></span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="wallet-archive-content"><div class="row g-3">
+                        @foreach (var wallet in Model.ArchivedWallets)
+                        {
+                            <div class="col-12 col-md-6 col-xl-4"><article class="wallet-card wallet-card--archived @wallet.CardClass">
+                                <div class="wallet-card-top"><span class="wallet-brand"><i class="bi @wallet.IconClass"></i>@wallet.Name</span><span class="wallet-archive-label"><i class="bi bi-archive"></i> DIARSIPKAN</span></div>
+                                <div class="wallet-number">@(string.IsNullOrWhiteSpace(wallet.LastFourDigits) ? wallet.TypeDetail : $"•••• •••• {wallet.LastFourDigits}")</div>
+                                <span class="wallet-balance-label">SALDO TERCATAT</span><strong class="wallet-balance">@Money(wallet.CurrentBalance)</strong>
+                                <div class="wallet-card-bottom"><span>@wallet.TransactionCount transaksi · @wallet.TransferCount transfer</span><div class="wallet-actions">
+                                    <form asp-action="Restore" method="post" class="m-0"><input type="hidden" name="id" value="@wallet.Id" /><button class="wallet-card-icon-btn" type="submit" title="Pulihkan rekening" aria-label="Pulihkan @wallet.Name"><i class="bi bi-arrow-counterclockwise"></i></button></form>
+                                    @if (wallet.CanDeletePermanently)
+                                    {
+                                        <form asp-action="Delete" method="post" class="m-0" data-confirm-wallet-delete data-wallet-name="@wallet.Name" data-has-history="false"><input type="hidden" name="id" value="@wallet.Id" /><button class="wallet-card-icon-btn wallet-card-icon-btn-danger" type="submit" title="Hapus permanen" aria-label="Hapus permanen @wallet.Name"><i class="bi bi-trash3"></i></button></form>
+                                    }
+                                </div></div>
+                            </article></div>
+                        }
+                    </div></div>
+                </details>
+            }
+
+            <div class="panel-card mt-4" id="transferHistoryPanel">
+                <div class="panel-header"><div><h3>Aktivitas rekening</h3><p>Riwayat perpindahan dana. Transfer tidak dihitung sebagai pemasukan atau pengeluaran.</p></div><button class="text-action" type="button" data-open-transfer-modal @(Model.TransferWalletOptions.Count < 2 ? "disabled" : "")><i class="bi bi-plus-lg me-1"></i>Transfer baru</button></div>
+                <div class="table-responsive">
+                    <table class="table fin-table align-middle mb-0">
+                        <thead><tr><th>AKTIVITAS</th><th>DARI</th><th>TUJUAN</th><th>TANGGAL</th><th class="text-end">NOMINAL</th><th></th></tr></thead>
+                        <tbody>
+                        @if (Model.Transfers.Count == 0)
+                        {
+                            <tr><td colspan="6"><div class="wallet-empty-state"><i class="bi bi-arrow-left-right"></i><strong>Belum ada aktivitas transfer</strong><span>Transfer antar rekening yang kamu buat akan muncul di sini.</span></div></td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var transfer in Model.Transfers)
+                            {
+                                <tr>
+                                    <td><div class="transaction-primary"><span class="transaction-symbol other"><i class="bi bi-arrow-left-right"></i></span><div><strong>@transfer.Note</strong><small>Transfer internal · Berhasil</small></div></div></td>
+                                    <td>@transfer.FromWalletName</td><td>@transfer.ToWalletName</td><td>@DateLabel(transfer.TransferDate)</td>
+                                    <td class="text-end amount-negative">@Money(transfer.Amount)</td>
+                                    <td class="text-end"><form asp-action="DeleteTransfer" method="post" class="m-0" data-confirm-transfer-delete><input type="hidden" name="id" value="@transfer.Id" /><button type="submit" class="table-more" title="Hapus riwayat transfer" aria-label="Hapus transfer"><i class="bi bi-trash3"></i></button></form></td>
+                                </tr>
+                            }
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="wallet-table-note mt-2">Menampilkan maksimal 25 aktivitas transfer terbaru.</div>
+            </div>
+
+            <footer class="app-footer"><span>© @DateTime.Today.Year FinTrack. Dibuat untuk membantu keputusan finansial yang lebih baik.</span><span><i class="bi bi-shield-check me-1"></i>Data rekening dan transfer tersimpan di SQL Server</span></footer>
+
+@section Scripts {
+<div class="modal fade" id="walletModal" tabindex="-1" aria-labelledby="walletModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content fin-modal">
+        <div class="modal-header"><div><h5 class="modal-title" id="walletModalTitle">Tambah rekening</h5><p class="modal-subtitle" id="walletModalDescription">Tambahkan tempat penyimpanan uang baru.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <form asp-action="Save" method="post" id="walletForm">
+            <div class="modal-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger wallet-validation"></div>
+                <input asp-for="WalletForm.Id" type="hidden" />
+                <div class="mb-3"><label asp-for="WalletForm.Name" class="form-label">Nama rekening atau dompet</label><input asp-for="WalletForm.Name" class="form-control" maxlength="100" placeholder="Contoh: BCA, GoPay, atau Tabungan Rumah" /><span asp-validation-for="WalletForm.Name" class="text-danger wallet-validation"></span></div>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6"><label asp-for="WalletForm.Type" class="form-label">Jenis rekening</label><select asp-for="WalletForm.Type" class="form-select"><option value="BankAccount">Rekening bank</option><option value="EWallet">E-wallet / dompet digital</option><option value="Cash">Tunai</option><option value="Other">Lainnya</option></select><span asp-validation-for="WalletForm.Type" class="text-danger wallet-validation"></span></div>
+                    <div class="col-12 col-sm-6"><label asp-for="WalletForm.InitialBalance" class="form-label">Saldo awal (Rp)</label><input asp-for="WalletForm.InitialBalance" class="form-control" type="number" min="0" step="1" inputmode="numeric" /><span asp-validation-for="WalletForm.InitialBalance" class="text-danger wallet-validation"></span></div>
+                    <div class="col-12"><label asp-for="WalletForm.ProviderName" class="form-label">Nama bank / penyedia <span class="text-muted fw-normal">(opsional)</span></label><input asp-for="WalletForm.ProviderName" class="form-control" maxlength="100" placeholder="Contoh: BCA, GoPay, Mandiri" /></div>
+                    <div class="col-12"><label asp-for="WalletForm.LastFourDigits" class="form-label">4 digit terakhir rekening <span class="text-muted fw-normal">(opsional)</span></label><input asp-for="WalletForm.LastFourDigits" class="form-control" type="text" inputmode="numeric" maxlength="4" placeholder="Contoh: 2841" /><span asp-validation-for="WalletForm.LastFourDigits" class="text-danger wallet-validation"></span><div class="wallet-form-note">Jangan masukkan nomor rekening lengkap, PIN, atau informasi rahasia.</div></div>
+                    <div class="col-12"><label asp-for="WalletForm.Notes" class="form-label">Catatan <span class="text-muted fw-normal">(opsional)</span></label><textarea asp-for="WalletForm.Notes" class="form-control" rows="2" maxlength="500" placeholder="Misalnya: rekening khusus tabungan..."></textarea><span asp-validation-for="WalletForm.Notes" class="text-danger wallet-validation"></span></div>
+                </div>
+                <div class="wallet-form-note mt-3">Saldo saat ini dihitung dari saldo awal ditambah pemasukan dan transfer masuk, dikurangi pengeluaran dan transfer keluar.</div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="saveWalletButton">Simpan rekening</button></div>
+        </form>
+    </div></div>
+</div>
+
+<div class="modal fade" id="transferModal" tabindex="-1" aria-labelledby="transferModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content fin-modal">
+        <div class="modal-header"><div><h5 class="modal-title" id="transferModalTitle">Transfer antar rekening</h5><p class="modal-subtitle">Pindahkan saldo tanpa mencatatnya sebagai pemasukan atau pengeluaran.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <form asp-action="Transfer" method="post" id="transferForm">
+            <div class="modal-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger wallet-validation"></div>
+                @if (Model.TransferWalletOptions.Count < 2)
+                {
+                    <div class="alert alert-info wallet-validation">Tambahkan minimal dua rekening aktif sebelum melakukan transfer.</div>
+                }
+                <div class="mb-3"><label asp-for="TransferForm.FromWalletId" class="form-label">Rekening asal</label><select asp-for="TransferForm.FromWalletId" class="form-select"><option value="">Pilih rekening asal</option>@foreach (var wallet in Model.TransferWalletOptions) { <option value="@wallet.Id">@wallet.Name · @Money(wallet.CurrentBalance)</option> }</select><span asp-validation-for="TransferForm.FromWalletId" class="text-danger wallet-validation"></span></div>
+                <div class="mb-3"><label asp-for="TransferForm.ToWalletId" class="form-label">Rekening tujuan</label><select asp-for="TransferForm.ToWalletId" class="form-select"><option value="">Pilih rekening tujuan</option>@foreach (var wallet in Model.TransferWalletOptions) { <option value="@wallet.Id">@wallet.Name · @Money(wallet.CurrentBalance)</option> }</select><span asp-validation-for="TransferForm.ToWalletId" class="text-danger wallet-validation"></span></div>
+                <div class="row g-3"><div class="col-12 col-sm-6"><label asp-for="TransferForm.Amount" class="form-label">Nominal transfer (Rp)</label><input asp-for="TransferForm.Amount" class="form-control" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 500000" /><span asp-validation-for="TransferForm.Amount" class="text-danger wallet-validation"></span></div><div class="col-12 col-sm-6"><label asp-for="TransferForm.TransferDate" class="form-label">Tanggal transfer</label><input asp-for="TransferForm.TransferDate" class="form-control" type="date" /><span asp-validation-for="TransferForm.TransferDate" class="text-danger wallet-validation"></span></div><div class="col-12"><label asp-for="TransferForm.Note" class="form-label">Keterangan <span class="text-muted fw-normal">(opsional)</span></label><input asp-for="TransferForm.Note" class="form-control" maxlength="500" placeholder="Contoh: Pindah dana tabungan" /><span asp-validation-for="TransferForm.Note" class="text-danger wallet-validation"></span></div></div>
+                <div class="transfer-info-note mt-3"><i class="bi bi-info-circle me-2"></i>Saldo rekening asal harus mencukupi. Transfer akan disimpan sebagai perpindahan internal, bukan pemasukan atau pengeluaran.</div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" @(Model.TransferWalletOptions.Count < 2 ? "disabled" : "")>Simpan transfer</button></div>
+        </form>
+    </div></div>
+</div>
+<script>
+(() => {
+    'use strict';
+    const walletModalElement = document.getElementById('walletModal');
+    const transferModalElement = document.getElementById('transferModal');
+    const walletForm = document.getElementById('walletForm');
+    const transferForm = document.getElementById('transferForm');
+    const walletModal = walletModalElement ? bootstrap.Modal.getOrCreateInstance(walletModalElement) : null;
+    const transferModal = transferModalElement ? bootstrap.Modal.getOrCreateInstance(transferModalElement) : null;
+
+    document.querySelectorAll('[data-open-wallet-modal]').forEach(button => {
+        button.addEventListener('click', () => {
+            walletForm.reset();
+            document.getElementById('WalletForm_Id').value = '';
+            document.getElementById('WalletForm_Type').value = 'BankAccount';
+            document.getElementById('WalletForm_InitialBalance').value = '0';
+            document.getElementById('walletModalTitle').textContent = 'Tambah rekening';
+            document.getElementById('walletModalDescription').textContent = 'Tambahkan tempat penyimpanan uang baru.';
+            document.getElementById('saveWalletButton').textContent = 'Simpan rekening';
+            walletModal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-edit-wallet]').forEach(button => {
+        button.addEventListener('click', () => {
+            document.getElementById('WalletForm_Id').value = button.dataset.id || '';
+            document.getElementById('WalletForm_Name').value = button.dataset.name || '';
+            document.getElementById('WalletForm_Type').value = button.dataset.type || 'BankAccount';
+            document.getElementById('WalletForm_InitialBalance').value = button.dataset.initialBalance || '0';
+            document.getElementById('WalletForm_ProviderName').value = button.dataset.provider || '';
+            document.getElementById('WalletForm_LastFourDigits').value = button.dataset.lastFour || '';
+            document.getElementById('WalletForm_Notes').value = button.dataset.notes || '';
+            document.getElementById('walletModalTitle').textContent = 'Edit rekening';
+            document.getElementById('walletModalDescription').textContent = 'Perbarui informasi rekening atau dompetmu.';
+            document.getElementById('saveWalletButton').textContent = 'Simpan perubahan';
+            walletModal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-open-transfer-modal]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (button.disabled) return;
+            transferForm.reset();
+            const dateInput = document.getElementById('TransferForm_TransferDate');
+            if (dateInput && !dateInput.value) { const now = new Date(); const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000); dateInput.value = local.toISOString().slice(0, 10); }
+            transferModal.show();
+        });
+    });
+
+    document.querySelectorAll('[data-show-transfers]').forEach(button => {
+        button.addEventListener('click', () => document.getElementById('transferHistoryPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    });
+
+    document.querySelectorAll('[data-confirm-wallet-delete]').forEach(form => {
+        form.addEventListener('submit', event => {
+            const name = form.dataset.walletName || 'rekening ini';
+            const hasHistory = form.dataset.hasHistory === 'true';
+            const message = hasHistory
+                ? `Arsipkan rekening "${name}"? Riwayat transaksi, transfer, tagihan, dan jadwal berulang tetap disimpan. Rekening tidak lagi tersedia untuk transaksi baru.`
+                : `Hapus rekening "${name}" secara permanen? Tindakan ini tidak dapat dibatalkan.`;
+            if (!window.confirm(message)) event.preventDefault();
+        });
+    });
+
+    document.querySelectorAll('[data-confirm-transfer-delete]').forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!window.confirm('Hapus riwayat transfer ini? Saldo kedua rekening akan dihitung ulang dari data yang tersisa.')) event.preventDefault();
+        });
+    });
+
+    const modalToOpen = '@Model.OpenModal';
+    if (modalToOpen === 'walletModal' && walletModal) walletModal.show();
+    if (modalToOpen === 'transferModal' && transferModal) transferModal.show();
+})();
+
+// Flash messages (TempData) are presented as visible toasts after a redirect.
+document.querySelectorAll('.wallet-toast-alert[role="alert"]').forEach(toast => {
+    window.setTimeout(() => {
+        toast.classList.remove('show');
+        window.setTimeout(() => toast.remove(), 250);
+    }, 5000);
+});
+</script>
+}

@@ -1,0 +1,413 @@
+@model FinTrack.Web.ViewModels.FinancialReportViewModel
+@using System.Globalization
+@using FinTrack.Web.Models
+@{
+    ViewData["Title"] = "Laporan Keuangan";
+    var idCulture = new CultureInfo("id-ID");
+    var inv = CultureInfo.InvariantCulture;
+    var colors = new[] { "#7168ec", "#25b99a", "#f2b45f", "#79a8ef", "#d47eaa", "#8c9aad", "#d18a55", "#66a6a1" };
+    var pdfUrl = Url.Action("ExportPdf", new { from = Model.DateFrom, to = Model.DateTo, walletId = Model.WalletId, preset = Model.Preset });
+    var excelUrl = Url.Action("ExportExcel", new { from = Model.DateFrom, to = Model.DateTo, walletId = Model.WalletId, preset = Model.Preset });
+
+    string FormatRp(decimal value)
+    {
+        var number = Math.Abs(value).ToString("N0", idCulture);
+        var formatted = Model.CurrencyFormat switch { "compact" => $"Rp{number}", "suffix" => $"{number} IDR", _ => $"Rp {number}" };
+        return value < 0 ? $"− {formatted}" : formatted;
+    }
+    string FormatShortRp(decimal value)
+    {
+        var abs = Math.Abs(value);
+        var prefix = value < 0 ? "− " : "";
+        string FormatShort(decimal scaled, string unit) => Model.CurrencyFormat switch
+        {
+            "compact" => $"{prefix}Rp{scaled.ToString("0.#", idCulture)} {unit}",
+            "suffix" => $"{prefix}{scaled.ToString("0.#", idCulture)} {unit} IDR",
+            _ => $"{prefix}Rp {scaled.ToString("0.#", idCulture)} {unit}"
+        };
+        if (abs >= 1_000_000_000m) return FormatShort(abs / 1_000_000_000m, "M");
+        if (abs >= 1_000_000m) return FormatShort(abs / 1_000_000m, "jt");
+        if (abs >= 1_000m) return FormatShort(abs / 1_000m, "rb");
+        return FormatRp(value);
+    }
+    string FormatShortAxis(decimal value)
+    {
+        if (value >= 1_000_000_000m) return $"{(value / 1_000_000_000m).ToString("0.#", idCulture)} M";
+        if (value >= 1_000_000m) return $"{(value / 1_000_000m).ToString("0.#", idCulture)} jt";
+        if (value >= 1_000m) return $"{(value / 1_000m).ToString("0.#", idCulture)} rb";
+        return value.ToString("N0", idCulture);
+    }
+    decimal NiceAxisMax(decimal val)
+    {
+        if (val <= 0m) return 1_000_000m;
+        var mag = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)val)));
+        var frac = val / mag;
+        var nice = frac <= 1m ? 1m : frac <= 2m ? 2m : frac <= 2.5m ? 2.5m : frac <= 5m ? 5m : 10m;
+        return nice * mag;
+    }
+    (string CssClass, string Icon, string Text) BuildComparison(decimal current, decimal previous, string label, bool higherIsBetter)
+    {
+        if (previous <= 0m)
+        {
+            var text = current > 0m
+                ? $"Ada {label} pada periode ini; belum ada pembanding periode lalu"
+                : $"Belum ada {label} pada dua periode ini";
+            return ("", "", text);
+        }
+        var change = (current - previous) / previous * 100m;
+        var same = Math.Abs(change) < 0.05m;
+        var increase = change > 0m;
+        var favorable = same || (higherIsBetter ? increase : !increase);
+        var css = favorable ? "positive" : "negative";
+        var icon = same ? "bi-dash" : increase ? "bi-arrow-up-right" : "bi-arrow-down-right";
+        var phrase = same ? "sama dengan" : $"{Math.Abs(change).ToString("N0", idCulture)}% {(increase ? "lebih tinggi" : "lebih rendah")} dari";
+        return (css, icon, $"{phrase} periode lalu");
+    }
+
+    var selectedWalletName = Model.WalletId.HasValue
+        ? Model.Wallets.FirstOrDefault(w => w.Id == Model.WalletId.Value)?.Name
+        : null;
+    var periodLabel = $"{Model.DateFrom.ToString("dd MMM yyyy", idCulture)} – {Model.DateTo.ToString("dd MMM yyyy", idCulture)}";
+    var netMargin = Model.Income > 0m ? Math.Round(Model.NetCashFlow / Model.Income * 100m, 0) : 0m;
+    var incomeComp = BuildComparison(Model.Income, Model.PreviousIncome, "pemasukan", true);
+    var expenseComp = BuildComparison(Model.Expense, Model.PreviousExpense, "pengeluaran", false);
+
+    var trendData = Model.TrendCashFlow.Count > 0 ? Model.TrendCashFlow : Model.MonthlyCashFlow;
+    var rawMax = trendData.SelectMany(x => new[] { x.Income, x.Expense }).DefaultIfEmpty(0m).Max();
+    var axisMax = NiceAxisMax(rawMax);
+    var yAxisTicks = new[] { 4, 3, 2, 1, 0 }.Select(step => axisMax * step / 4m).ToList();
+
+    var gradientStops = new List<string>();
+    var cursor = 0m;
+    for (var i = 0; i < Model.ExpenseCategories.Count; i++)
+    {
+        var cat = Model.ExpenseCategories[i];
+        var pct = Model.Expense > 0m ? cat.Amount / Model.Expense * 100m : 0m;
+        var end = cursor + pct;
+        var color = !string.IsNullOrWhiteSpace(cat.Color) ? cat.Color! : colors[i % colors.Length];
+        gradientStops.Add($"{color} {cursor.ToString("0.###", inv)}% {end.ToString("0.###", inv)}%");
+        cursor = end;
+    }
+    var donutBackground = gradientStops.Count > 0 && Model.Expense > 0m
+        ? $"conic-gradient({string.Join(",", gradientStops)})"
+        : "conic-gradient(var(--line) 0 100%)";
+}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">PERSONAL FINANCE</div>
+        <h1>Laporan Keuangan</h1>
+        <p>Pahami pola pemasukan, pengeluaran, dan perkembangan anggaranmu.</p>
+    </div>
+    <div class="page-heading-actions">
+        <a class="btn btn-primary" href="@pdfUrl"><i class="bi bi-file-earmark-pdf me-2"></i>Unduh PDF</a>
+    </div>
+</div>
+
+<div class="report-filter panel-card mb-4">
+    <div>
+        <span class="metric-label">PERIODE LAPORAN</span>
+        <strong>@periodLabel</strong>
+        <small class="report-filter-caption">@(string.IsNullOrWhiteSpace(selectedWalletName) ? "Seluruh rekening" : $"Rekening: {selectedWalletName}") · @Model.TransactionCount transaksi</small>
+    </div>
+    <form method="get" asp-controller="Reports" asp-action="Index" class="report-filter-controls">
+        <label class="visually-hidden" for="preset">Periode laporan</label>
+        <select class="form-select form-select-sm compact-select" id="preset" name="preset" onchange="document.getElementById('customDates').hidden=this.value!=='custom'">
+            <option value="today" selected="@(Model.Preset == "today")">Hari ini</option>
+            <option value="7days" selected="@(Model.Preset == "7days")">7 hari terakhir</option>
+            <option value="month" selected="@(Model.Preset == "month")">Bulan ini</option>
+            <option value="previous" selected="@(Model.Preset == "previous")">Bulan sebelumnya</option>
+            <option value="year" selected="@(Model.Preset == "year")">Tahun ini</option>
+            <option value="custom" selected="@(Model.Preset == "custom")">Rentang khusus</option>
+        </select>
+        <div id="customDates" class="d-flex gap-2" hidden="@(Model.Preset != "custom")">
+            <input class="form-control form-control-sm" type="date" id="from" name="from" value="@Model.DateFrom.ToString("yyyy-MM-dd")" aria-label="Dari tanggal" />
+            <input class="form-control form-control-sm" type="date" id="to" name="to" value="@Model.DateTo.ToString("yyyy-MM-dd")" aria-label="Sampai tanggal" />
+        </div>
+        <label class="visually-hidden" for="walletId">Filter rekening</label>
+        <select class="form-select form-select-sm compact-select" id="walletId" name="walletId">
+            <option value="">Semua rekening</option>
+            @foreach (var wallet in Model.Wallets)
+            {
+                <option value="@wallet.Id" selected="@(Model.WalletId == wallet.Id)">@wallet.Name</option>
+            }
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-funnel me-1"></i>Terapkan</button>
+        <a class="btn btn-outline-secondary btn-sm" href="@pdfUrl"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+        <a class="btn btn-outline-secondary btn-sm" href="@excelUrl"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Excel</a>
+    </form>
+</div>
+
+<div class="row g-3 g-xl-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="metric-card report-metric-card">
+            <span class="metric-label">TOTAL PEMASUKAN</span>
+            <strong class="metric-value">@FormatRp(Model.Income)</strong>
+            <span class="metric-change @incomeComp.CssClass">
+                @if (!string.IsNullOrEmpty(incomeComp.Icon))
+                {
+                    <i class="bi @incomeComp.Icon"></i>
+                }
+                @incomeComp.Text
+            </span>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="metric-card report-metric-card">
+            <span class="metric-label">TOTAL PENGELUARAN</span>
+            <strong class="metric-value">@FormatRp(Model.Expense)</strong>
+            <span class="metric-change @expenseComp.CssClass">
+                @if (!string.IsNullOrEmpty(expenseComp.Icon))
+                {
+                    <i class="bi @expenseComp.Icon"></i>
+                }
+                @expenseComp.Text
+            </span>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="metric-card report-metric-card">
+            <span class="metric-label">SELISIH BERSIH</span>
+            <strong class="metric-value @(Model.NetCashFlow >= 0 ? "text-success" : "text-danger")">@FormatRp(Model.NetCashFlow)</strong>
+            <span class="metric-foot">Rasio bersih @netMargin.ToString("N0", idCulture)% dari pemasukan</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 g-xl-4 mb-4">
+    <div class="col-12 col-xl-8">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3>Tren keuangan</h3>
+                    <p>Pemasukan dan pengeluaran selama @trendData.Count bulan</p>
+                </div>
+                <span class="badge-soft success">@trendData.Count bulan</span>
+            </div>
+            @if (trendData.Count == 0)
+            {
+                <div class="report-empty-inline py-5">Belum ada data arus kas pada periode ini.</div>
+            }
+            else
+            {
+                <div class="report-bars" role="img" aria-label="Grafik tren pemasukan dan pengeluaran">
+                    <div class="report-y-labels">
+                        @foreach (var tick in yAxisTicks)
+                        {
+                            <span>@FormatShortAxis(tick)</span>
+                        }
+                    </div>
+                    <div class="report-bars-area">
+                        <div class="report-grid"><i></i><i></i><i></i><i></i><i></i></div>
+                        <div class="bar-groups">
+                            @foreach (var item in trendData)
+                            {
+                                var incomeHeight = item.Income > 0m ? Math.Max(2.0, (double)(item.Income / axisMax * 100m)) : 0.0;
+                                var expenseHeight = item.Expense > 0m ? Math.Max(2.0, (double)(item.Expense / axisMax * 100m)) : 0.0;
+                                <div class="bar-group" title="@($"{item.Label}: pemasukan {FormatRp(item.Income)}, pengeluaran {FormatRp(item.Expense)}")">
+                                    <i class="bar income" style="height:@incomeHeight.ToString("0.##", inv)%" aria-label="Pemasukan @item.Income.ToString("N0", idCulture) rupiah"></i>
+                                    <i class="bar expense" style="height:@expenseHeight.ToString("0.##", inv)%" aria-label="Pengeluaran @item.Expense.ToString("N0", idCulture) rupiah"></i>
+                                    <small>@item.Label</small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-legend mt-3">
+                    <span><i class="legend-dot income-dot"></i>Pemasukan</span>
+                    <span><i class="legend-dot expense-dot"></i>Pengeluaran</span>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3>Komposisi pengeluaran</h3>
+                    <p>Berdasarkan kategori pada periode terpilih</p>
+                </div>
+            </div>
+            <div class="donut-wrap">
+                <div class="donut-chart report-donut" style="background:@donutBackground" role="img" aria-label="Komposisi pengeluaran berdasarkan kategori">
+                    <div class="donut-center">
+                        <strong>@FormatShortRp(Model.Expense)</strong>
+                        <small>Total keluar</small>
+                    </div>
+                </div>
+            </div>
+            <div class="category-legend">
+                @if (Model.ExpenseCategories.Count == 0 || Model.Expense <= 0m)
+                {
+                    <div class="report-empty-inline">Belum ada pengeluaran pada periode ini.</div>
+                }
+                else
+                {
+                    @for (var i = 0; i < Model.ExpenseCategories.Count; i++)
+                    {
+                        var cat = Model.ExpenseCategories[i];
+                        var color = !string.IsNullOrWhiteSpace(cat.Color) ? cat.Color! : colors[i % colors.Length];
+                        <div>
+                            <span><i class="legend-dot" style="background:@color"></i>@cat.Name</span>
+                            <strong>@cat.Percentage.ToString("N0", idCulture)%</strong>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel-card mb-4">
+    <div class="panel-header">
+        <div>
+            <h3>Realisasi anggaran</h3>
+            <p>Perbandingan batas anggaran dengan pengeluaran pada bulan terpilih.</p>
+        </div>
+        <span class="badge-soft neutral text-capitalize">@Model.BudgetMonthLabel</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table fin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>KATEGORI</th>
+                    <th class="text-end">ANGGARAN</th>
+                    <th class="text-end">TERPAKAI</th>
+                    <th class="text-end">SISA / LEBIH</th>
+                    <th style="min-width:150px">PROGRES</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Budgets.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada anggaran untuk bulan ini. Buat anggaran melalui menu Anggaran.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Budgets)
+                    {
+                        var width = Math.Min(100m, Math.Max(0m, item.PercentUsed));
+                        var state = item.PercentUsed >= 100m ? "danger" : item.PercentUsed >= 80m ? "warning" : "success";
+                        var remainingText = item.RemainingAmount < 0m
+                            ? $"Lebih {FormatRp(Math.Abs(item.RemainingAmount))}"
+                            : FormatRp(item.RemainingAmount);
+                        var remainingClass = item.RemainingAmount < 0m ? "text-danger" : "text-success";
+                        <tr>
+                            <td><strong>@item.Category</strong></td>
+                            <td class="text-end">@FormatRp(item.LimitAmount)</td>
+                            <td class="text-end">@FormatRp(item.SpentAmount)</td>
+                            <td class="text-end @remainingClass">@remainingText</td>
+                            <td>
+                                <div class="report-progress-row">
+                                    <div class="progress report-progress">
+                                        <div class="progress-bar bg-@state" style="width:@width.ToString("0.#", inv)%" role="progressbar" aria-valuenow="@Math.Round(item.PercentUsed)" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                    <small>@item.PercentUsed.ToString("N0", idCulture)%</small>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="report-data-note"><i class="bi bi-info-circle me-1"></i>Realisasi anggaran dihitung dari seluruh rekening, sama seperti menu Anggaran. Filter rekening di atas hanya memengaruhi ringkasan transaksi dan grafik.</div>
+</div>
+
+<div class="panel-card mb-4">
+    <div class="panel-header">
+        <div>
+            <h3>Ringkasan kategori pengeluaran</h3>
+            <p>Kelompok pengeluaran pada periode dan rekening terpilih.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table fin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>KATEGORI</th>
+                    <th>JUMLAH TRANSAKSI</th>
+                    <th class="text-end">TOTAL</th>
+                    <th class="text-end">PERSENTASE</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ExpenseCategories.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center py-4 text-muted">Belum ada transaksi pengeluaran pada periode ini.</td></tr>
+                }
+                else
+                {
+                    @for (var i = 0; i < Model.ExpenseCategories.Count; i++)
+                    {
+                        var item = Model.ExpenseCategories[i];
+                        var color = !string.IsNullOrWhiteSpace(item.Color) ? item.Color! : colors[i % colors.Length];
+                        <tr>
+                            <td><div class="report-category-cell"><i class="legend-dot" style="background:@color"></i><strong>@item.Name</strong></div></td>
+                            <td>@item.Count transaksi</td>
+                            <td class="text-end fw-semibold">@FormatRp(item.Amount)</td>
+                            <td class="text-end">@item.Percentage.ToString("N1", idCulture)%</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel-card">
+    <div class="panel-header">
+        <div>
+            <h3>Rincian transaksi</h3>
+            <p>@(Model.IsTransactionListTruncated ? $"Menampilkan {Model.Transactions.Count} dari {Model.TransactionCount} transaksi terbaru" : "Semua transaksi") pada periode terpilih@(string.IsNullOrWhiteSpace(selectedWalletName) ? "" : $" · {selectedWalletName}").</p>
+        </div>
+        <span class="badge-soft neutral">@Model.TransactionCount transaksi</span>
+    </div>
+    @if (TempData["ReportNotice"] is string reportNotice)
+    {
+        <div class="alert alert-info mx-3 mt-3 mb-0 small"><i class="bi bi-info-circle me-1"></i>@reportNotice</div>
+    }
+    <div class="table-responsive">
+        <table class="table fin-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>TANGGAL</th>
+                    <th>DESKRIPSI</th>
+                    <th>KATEGORI</th>
+                    <th>REKENING</th>
+                    <th class="text-end">PEMASUKAN</th>
+                    <th class="text-end">PENGELUARAN</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Transactions.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center py-4 text-muted">Belum ada transaksi pada periode dan rekening yang dipilih.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Transactions)
+                    {
+                        var isIncome = item.Type == TransactionType.Income;
+                        <tr>
+                            <td>@item.Date.ToString("dd MMM yyyy", idCulture)</td>
+                            <td>
+                                <div class="report-description">
+                                    <strong>@item.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(item.Note))
+                                    {
+                                        <small>@item.Note</small>
+                                    }
+                                </div>
+                            </td>
+                            <td>@item.Category</td>
+                            <td>@item.Wallet</td>
+                            <td class="text-end @(isIncome ? "text-success fw-semibold" : "text-muted")">@(isIncome ? FormatRp(item.Amount) : "—")</td>
+                            <td class="text-end @(!isIncome ? "text-danger fw-semibold" : "text-muted")">@(!isIncome ? FormatRp(item.Amount) : "—")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

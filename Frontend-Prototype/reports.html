@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FinTrack — aplikasi pengelolaan keuangan pribadi.">
+  <title>Laporan Keuangan | FinTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/fintrack.css" rel="stylesheet">
+  
+</head>
+<body data-theme="light">
+<div class="app-shell">
+  <aside class="sidebar d-none d-lg-flex">
+<div class="brand-lockup">
+  <div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+  <div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div>
+</div>
+<div class="workspace-switcher">
+  <div class="workspace-avatar">AR</div>
+  <div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div>
+  <i class="bi bi-chevron-down ms-auto"></i>
+</div>
+<div class="nav-section-label">MENU UTAMA</div>
+<a class="nav-link" href="index.html"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+<a class="nav-link" href="transactions.html"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
+<a class="nav-link" href="wallets.html"><i class="bi bi-wallet2"></i><span>Rekening & Dompet</span></a>
+<a class="nav-link" href="budgets.html"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
+<a class="nav-link" href="goals.html"><i class="bi bi-bullseye"></i><span>Target Tabungan</span></a>
+<a class="nav-link" href="bills.html"><i class="bi bi-calendar2-check"></i><span>Tagihan & Pengingat</span></a>
+<a class="nav-link active" href="reports.html"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
+<a class="nav-link " href="settings.html"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
+<div class="sidebar-bottom">
+ <div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><a href="reports.html">Lihat ringkasan <i class="bi bi-arrow-right"></i></a></div>
+ <a class="nav-link" href="settings.html"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
+ <div class="sidebar-user"><div class="user-avatar">AR</div><div class="user-copy"><strong>Aditya Rizky</strong><small>Pengguna personal</small></div><button class="icon-btn" aria-label="Menu pengguna"><i class="bi bi-three-dots"></i></button></div>
+</div></aside>
+  <div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileNav" aria-labelledby="mobileNavLabel">
+    <div class="offcanvas-header"><h5 class="offcanvas-title" id="mobileNavLabel">Navigasi FinTrack</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button></div>
+    <div class="offcanvas-body">
+<div class="brand-lockup">
+  <div class="brand-mark"><i class="bi bi-wallet2"></i></div>
+  <div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div>
+</div>
+<div class="workspace-switcher">
+  <div class="workspace-avatar">AR</div>
+  <div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div>
+  <i class="bi bi-chevron-down ms-auto"></i>
+</div>
+<div class="nav-section-label">MENU UTAMA</div>
+<a class="nav-link" href="index.html"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+<a class="nav-link" href="transactions.html"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
+<a class="nav-link" href="wallets.html"><i class="bi bi-wallet2"></i><span>Rekening & Dompet</span></a>
+<a class="nav-link" href="budgets.html"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
+<a class="nav-link" href="goals.html"><i class="bi bi-bullseye"></i><span>Target Tabungan</span></a>
+<a class="nav-link" href="bills.html"><i class="bi bi-calendar2-check"></i><span>Tagihan & Pengingat</span></a>
+<a class="nav-link active" href="reports.html"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
+<a class="nav-link " href="settings.html"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
+<div class="sidebar-bottom">
+ <div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><a href="reports.html">Lihat ringkasan <i class="bi bi-arrow-right"></i></a></div>
+ <a class="nav-link" href="settings.html"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
+ <div class="sidebar-user"><div class="user-avatar">AR</div><div class="user-copy"><strong>Aditya Rizky</strong><small>Pengguna personal</small></div><button class="icon-btn" aria-label="Menu pengguna"><i class="bi bi-three-dots"></i></button></div>
+</div></div>
+  </div>
+  <main class="main-panel">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="icon-btn mobile-menu d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="Buka navigasi"><i class="bi bi-list"></i></button>
+        <div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>Laporan Keuangan</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-date d-none d-md-flex"><i class="bi bi-calendar3"></i><span id="todayLabel">Selasa, 17 November 2026</span></div>
+        <button class="icon-btn" id="themeToggle" title="Ganti tema" aria-label="Ganti tema"><i class="bi bi-moon-stars"></i></button>
+        <div class="dropdown">
+          <button class="icon-btn notification-trigger" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi"><i class="bi bi-bell"></i><span class="notification-dot"></span></button>
+          <div class="dropdown-menu dropdown-menu-end notification-menu"><div class="dropdown-heading"><strong>Notifikasi</strong><a href="bills.html">Lihat semua</a></div><div class="notification-item"><span class="notification-symbol warning"><i class="bi bi-calendar-event"></i></span><div><strong>Tagihan internet</strong><small>Jatuh tempo dalam 2 hari</small></div></div><div class="notification-item"><span class="notification-symbol success"><i class="bi bi-check2-circle"></i></span><div><strong>Transaksi tersimpan</strong><small>Pengeluaran berhasil dicatat</small></div></div></div>
+        </div>
+        <div class="topbar-profile"><div class="user-avatar">AR</div><div class="topbar-profile-copy d-none d-md-block"><strong>Aditya Rizky</strong><small>Personal</small></div><i class="bi bi-chevron-down small text-muted"></i></div>
+      </div>
+    </header>
+    <section class="page-content">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">PERSONAL FINANCE</div>
+          <h1>Laporan Keuangan</h1>
+          <p>Pahami pola pemasukan, pengeluaran, dan perkembangan anggaranmu.</p>
+        </div>
+        <div class="page-heading-actions">
+          <button class="btn btn-primary" type="button" id="exportReportPdfTop"><i class="bi bi-file-earmark-pdf me-2"></i>Unduh PDF</button>
+        </div>
+      </div>
+
+      <div class="report-filter panel-card mb-4">
+        <div>
+          <span class="metric-label">PERIODE LAPORAN</span>
+          <strong id="reportPeriodLabel">Memuat periode...</strong>
+          <small class="report-filter-caption" id="reportScopeLabel">Seluruh rekening</small>
+        </div>
+        <div class="report-filter-controls">
+          <label class="visually-hidden" for="reportMonthFilter">Pilih bulan laporan</label>
+          <input class="form-control form-control-sm report-month-input" id="reportMonthFilter" type="month">
+          <label class="visually-hidden" for="reportWalletFilter">Filter rekening</label>
+          <select class="form-select form-select-sm compact-select" id="reportWalletFilter">
+            <option value="">Semua rekening</option>
+          </select>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="exportReportPdf"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="exportReportExcel"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Excel</button>
+        </div>
+      </div>
+
+      <div class="row g-3 g-xl-4 mb-4">
+        <div class="col-12 col-md-4">
+          <div class="metric-card report-metric-card">
+            <span class="metric-label">TOTAL PEMASUKAN</span>
+            <strong class="metric-value" id="reportIncomeTotal">Rp 0</strong>
+            <span class="metric-change" id="reportIncomeCompare">Belum ada data pembanding</span>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="metric-card report-metric-card">
+            <span class="metric-label">TOTAL PENGELUARAN</span>
+            <strong class="metric-value" id="reportExpenseTotal">Rp 0</strong>
+            <span class="metric-change" id="reportExpenseCompare">Belum ada data pembanding</span>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="metric-card report-metric-card">
+            <span class="metric-label">SELISIH BERSIH</span>
+            <strong class="metric-value" id="reportNetTotal">Rp 0</strong>
+            <span class="metric-foot" id="reportNetMargin">Rasio bersih 0% dari pemasukan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 g-xl-4 mb-4">
+        <div class="col-12 col-xl-8">
+          <div class="panel-card h-100">
+            <div class="panel-header">
+              <div><h3>Tren keuangan</h3><p id="reportTrendSubtitle">Pemasukan dan pengeluaran selama 7 bulan</p></div>
+              <span class="badge-soft success" id="reportTrendRangeLabel">7 bulan</span>
+            </div>
+            <div class="report-bars" id="reportTrendChart" role="img" aria-label="Grafik tren pemasukan dan pengeluaran">
+              <div class="report-y-labels" id="reportTrendYAxis"></div>
+              <div class="report-bars-area">
+                <div class="report-grid"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="bar-groups" id="reportTrendBars"></div>
+              </div>
+            </div>
+            <div class="chart-legend mt-3"><span><i class="legend-dot income-dot"></i>Pemasukan</span><span><i class="legend-dot expense-dot"></i>Pengeluaran</span></div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-4">
+          <div class="panel-card h-100">
+            <div class="panel-header"><div><h3>Komposisi pengeluaran</h3><p id="reportCategorySubtitle">Berdasarkan kategori pada periode terpilih</p></div></div>
+            <div class="donut-wrap">
+              <div class="donut-chart report-donut" id="reportDonutChart" role="img" aria-label="Komposisi pengeluaran berdasarkan kategori">
+                <div class="donut-center"><strong id="reportDonutTotal">Rp 0</strong><small>Total keluar</small></div>
+              </div>
+            </div>
+            <div class="category-legend" id="reportCategoryLegend"><div class="report-empty-inline">Belum ada pengeluaran pada periode ini.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card mb-4">
+        <div class="panel-header">
+          <div><h3>Realisasi anggaran</h3><p>Perbandingan batas anggaran dengan pengeluaran pada bulan terpilih.</p></div>
+          <span class="badge-soft neutral" id="reportBudgetMonthLabel">Bulan terpilih</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table fin-table align-middle mb-0">
+            <thead><tr><th>KATEGORI</th><th class="text-end">ANGGARAN</th><th class="text-end">TERPAKAI</th><th class="text-end">SISA / LEBIH</th><th style="min-width:150px">PROGRES</th></tr></thead>
+            <tbody id="reportBudgetBody"><tr><td colspan="5" class="text-center py-4 text-muted">Memuat anggaran...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="report-data-note"><i class="bi bi-info-circle me-1"></i>Realisasi anggaran dihitung dari seluruh rekening, sama seperti menu Anggaran. Filter rekening di atas hanya memengaruhi ringkasan transaksi dan grafik.</div>
+      </div>
+
+      <div class="panel-card mb-4">
+        <div class="panel-header"><div><h3>Ringkasan kategori pengeluaran</h3><p>Kelompok pengeluaran pada periode dan rekening terpilih.</p></div></div>
+        <div class="table-responsive">
+          <table class="table fin-table align-middle mb-0">
+            <thead><tr><th>KATEGORI</th><th>JUMLAH TRANSAKSI</th><th class="text-end">TOTAL</th><th class="text-end">PERSENTASE</th></tr></thead>
+            <tbody id="reportCategoryBody"><tr><td colspan="4" class="text-center py-4 text-muted">Memuat ringkasan...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div><h3>Rincian transaksi</h3><p id="reportTransactionSubtitle">Semua transaksi pada periode terpilih.</p></div>
+          <span class="badge-soft neutral" id="reportTransactionCount">0 transaksi</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table fin-table align-middle mb-0">
+            <thead><tr><th>TANGGAL</th><th>DESKRIPSI</th><th>KATEGORI</th><th>REKENING</th><th class="text-end">PEMASUKAN</th><th class="text-end">PENGELUARAN</th></tr></thead>
+            <tbody id="reportTransactionsBody"><tr><td colspan="6" class="text-center py-4 text-muted">Memuat transaksi...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="app-footer"><span>© 2026 FinTrack. Dibuat untuk membantu keputusan finansial yang lebih baik.</span><span><i class="bi bi-shield-check me-1"></i>Data demo · Belum terhubung ke database</span></footer>
+    </section>
+  </main>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast app-toast" role="status" aria-live="polite" aria-atomic="true"><div class="d-flex"><div class="toast-body"><i class="bi bi-check-circle-fill me-2"></i><span id="toastMessage">Berhasil.</span></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0B0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="assets/js/fintrack.js"></script>
+<script src="assets/js/reports.js"></script>
+</body></html>
