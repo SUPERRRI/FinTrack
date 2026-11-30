@@ -9,7 +9,7 @@
     <div class="brand-lockup"><div class="brand-mark"><i class="bi bi-wallet2"></i></div><div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div></div>
     <div class="workspace-switcher"><div class="workspace-avatar @(avatarUrl is null ? "" : "has-photo")">@if (avatarUrl is not null) { <img src="@avatarUrl" alt="Foto profil" /> } else { @initials }</div><div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div><i class="bi bi-chevron-down ms-auto"></i></div>
     <div class="nav-section-label">MENU UTAMA</div>
-    <a class="nav-link @(activeMenu == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+    <a class="nav-link @(activeMenu == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
     <a class="nav-link @(activeMenu == "Transactions" ? "active" : "")" asp-controller="Transactions" asp-action="Index"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
     <a class="nav-link @(activeMenu == "Wallets" ? "active" : "")" asp-controller="Wallets" asp-action="Index"><i class="bi bi-wallet2"></i><span>Rekening &amp; Dompet</span></a>
     <a class="nav-link @(activeMenu == "Budgets" ? "active" : "")" asp-controller="Budgets" asp-action="Index"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
@@ -18,7 +18,7 @@
     <a class="nav-link @(activeMenu == "Reports" ? "active" : "")" asp-controller="Reports" asp-action="Index"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
     <a class="nav-link @(activeMenu == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
     <div class="sidebar-bottom">
-        <div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><span class="text-primary small fw-semibold">Data tersimpan di SQL Server</span></div>
+        <div class="upgrade-card"><div class="upgrade-icon"><i class="bi bi-stars"></i></div><strong>Kelola uang lebih cerdas</strong><p>Semua catatan keuanganmu dalam satu tempat.</p><span class="text-primary small fw-semibold">Data tersimpan di PostgreSQL</span></div>
         <a class="nav-link @(activeMenu == "Help" ? "active" : "")" asp-controller="Help" asp-action="Index"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
         <div class="sidebar-user">
             <div class="user-avatar @(avatarUrl is null ? "" : "has-photo")">@if (avatarUrl is not null) { <img src="@avatarUrl" alt="Foto profil" /> } else { @initials }</div>
@@ -33,7 +33,7 @@
         <div class="brand-lockup"><div class="brand-mark"><i class="bi bi-wallet2"></i></div><div><div class="brand-name">fintrack<span>.</span></div><div class="brand-caption">PERSONAL FINANCE</div></div></div>
         <div class="workspace-switcher"><div class="workspace-avatar @(avatarUrl is null ? "" : "has-photo")">@if (avatarUrl is not null) { <img src="@avatarUrl" alt="Foto profil" /> } else { @initials }</div><div class="workspace-copy"><strong>Personal space</strong><small>Ruang keuangan pribadi</small></div><i class="bi bi-chevron-down ms-auto"></i></div>
         <div class="nav-section-label">MENU UTAMA</div>
-        <a class="nav-link @(activeMenu == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1"></i><span>Dashboard</span></a>
+        <a class="nav-link @(activeMenu == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
         <a class="nav-link @(activeMenu == "Transactions" ? "active" : "")" asp-controller="Transactions" asp-action="Index"><i class="bi bi-arrow-left-right"></i><span>Transaksi</span></a>
         <a class="nav-link @(activeMenu == "Wallets" ? "active" : "")" asp-controller="Wallets" asp-action="Index"><i class="bi bi-wallet2"></i><span>Rekening &amp; Dompet</span></a>
         <a class="nav-link @(activeMenu == "Budgets" ? "active" : "")" asp-controller="Budgets" asp-action="Index"><i class="bi bi-pie-chart"></i><span>Anggaran</span></a>
@@ -42,7 +42,12 @@
         <a class="nav-link @(activeMenu == "Reports" ? "active" : "")" asp-controller="Reports" asp-action="Index"><i class="bi bi-graph-up-arrow"></i><span>Laporan Keuangan</span></a>
         <a class="nav-link @(activeMenu == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
         <a class="nav-link @(activeMenu == "Help" ? "active" : "")" asp-controller="Help" asp-action="Index"><i class="bi bi-question-circle"></i><span>Pusat Bantuan</span></a>
-        <hr />
-        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post" class="m-0"><button class="btn btn-outline-secondary w-100" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Keluar</button></form>
+        <div class="mobile-sidebar-footer">
+            <div class="sidebar-user border-0 pt-0 mt-0">
+                <div class="user-avatar @(avatarUrl is null ? "" : "has-photo")">@if (avatarUrl is not null) { <img src="@avatarUrl" alt="Foto profil" /> } else { @initials }</div>
+                <div class="user-copy"><strong>@displayName</strong><small>Pengguna personal</small></div>
+            </div>
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post" class="m-0"><button class="btn btn-outline-secondary w-100" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button></form>
+        </div>
     </div>
 </div>
