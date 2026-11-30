@@ -474,3 +474,8 @@ body[data-theme="dark"] .mobile-sidebar .btn-close{filter:invert(1) grayscale(10
 body[data-theme="dark"] .mobile-sidebar .nav-link{color:#a7aec4}
 body[data-theme="dark"] .mobile-sidebar .nav-link:hover{background:var(--surface-soft);color:var(--primary)}
 body[data-theme="dark"] .mobile-sidebar .nav-link.active{background:var(--primary-soft);color:var(--primary)}
+
+/* Fix Bootstrap 5 modal-dialog-scrollable when <form> wraps .modal-body and .modal-footer */
+.modal-dialog-scrollable .modal-content>form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+.modal-dialog-scrollable .modal-content>form .modal-body{overflow-y:auto}
+.modal-dialog-scrollable .modal-content>form .modal-footer{flex-shrink:0}
